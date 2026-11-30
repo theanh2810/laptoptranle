@@ -16,6 +16,10 @@ npm run dev
 
 ### Đưa dữ liệu vào demo tại máy
 
+Để xem danh mục minh họa có sẵn, chạy `npm run dev:demo` rồi mở URL ở dòng **Local**. Bộ mẫu gồm 6 laptop và 6 ảnh do ImageGen tạo. JSON nằm trong `demo-data/laptops/` và ảnh WebP nằm trong `demo-data/public/images/laptops/`. Dùng `npm run validate:demo` để kiểm tra riêng bộ mẫu. Chế độ này dùng danh sách so sánh riêng và tắt kết nối CMS.
+
+Lệnh `npm run dev` và workflow GitHub Pages dùng dữ liệu của cửa hàng trong `data/laptops/`.
+
 Để xem sản phẩm cục bộ trước khi có repo GitHub, tạo một tệp `data/laptops/<UUID>.json` cho mỗi laptop theo [mẫu JSON](laptop-web-fullspec.md#81-nguồn-dữ-liệu-và-định-dạng). Tên tệp trùng với trường `id`. Đặt ảnh tại `public/images/laptops/` và điền tên theo thứ tự vào `images`. Dùng `"images": []` khi sản phẩm chưa có ảnh. Chạy `npm run validate:catalog` rồi tải lại trang demo.
 
 ### Nhập dữ liệu bằng CMS

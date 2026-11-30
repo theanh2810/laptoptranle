@@ -6,5 +6,5 @@ export default defineConfig({
   base: process.env.SITE_BASE || '/',
   output: 'static',
   trailingSlash: 'always',
-  vite: { plugins: [tailwindcss()] },
+  vite: { plugins: [tailwindcss()], define: { 'import.meta.env.LAPTOP_DEMO': 'false' } },
 });

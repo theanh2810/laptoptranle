@@ -1,7 +1,8 @@
 ---
 import { BRANDS, CONDITIONS, OPERATING_SYSTEMS, RAM, STORAGE_TYPES, USE_CASES, type Laptop } from '../lib/product';
 
-const repo = process.env.GITHUB_REPOSITORY || '';
+const demo = import.meta.env.LAPTOP_DEMO;
+const repo = demo ? '' : process.env.GITHUB_REPOSITORY || '';
 const branch = process.env.CATALOG_BRANCH || 'main';
 type EditorField = {
   title: string;
@@ -52,7 +53,9 @@ const groups = [
   <section class="panel connection-panel" id="cms-connection" aria-labelledby="connection-title">
     <h2 id="connection-title">Kết nối GitHub</h2>
     <p class="muted">Nhập token GitHub có quyền ghi vào repo để cập nhật danh mục.</p>
-    {!repo && <p class="notice">CMS cần được build với biến <code>GITHUB_REPOSITORY</code> để xác định repo.</p>}
+    {demo
+      ? <p class="notice">Bản demo dùng dữ liệu mẫu. Chạy bản thường để kết nối CMS với GitHub.</p>
+      : !repo && <p class="notice">CMS cần được build với biến <code>GITHUB_REPOSITORY</code> để xác định repo.</p>}
     <form id="cms-connect-form">
       <label for="cms-token">Fine-grained personal access token</label>
       <input id="cms-token" type="password" required autocomplete="off" spellcheck="false" autocapitalize="off" disabled={!repo} />

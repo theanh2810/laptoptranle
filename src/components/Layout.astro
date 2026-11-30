@@ -6,6 +6,7 @@ import StoreContact from './StoreContact.astro';
 
 const { title, description = 'Xem, tìm kiếm và so sánh laptop tại Laptop Trần Lê.', home = false, admin = false } = Astro.props;
 const canonical = !admin && Astro.site && new URL(Astro.url.pathname, Astro.site);
+const demo = import.meta.env.LAPTOP_DEMO;
 ---
 <!doctype html>
 <html lang="vi">
@@ -14,7 +15,7 @@ const canonical = !admin && Astro.site && new URL(Astro.url.pathname, Astro.site
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#2563EB" />
-    {admin && <meta name="robots" content="noindex, nofollow" />}
+    {(admin || demo) && <meta name="robots" content="noindex, nofollow" />}
     {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'self'; object-src 'none'" />}
     <title>{title} | Laptop Trần Lê</title>
     {canonical && <link rel="canonical" href={canonical} />}
@@ -39,7 +40,10 @@ const canonical = !admin && Astro.site && new URL(Astro.url.pathname, Astro.site
         )}
       </div>
     </header>
-    <main id="noi-dung" class="wrap main" tabindex="-1"><slot /></main>
+    <main id="noi-dung" class="wrap main" tabindex="-1">
+      {demo && <p class="notice demo-notice"><strong>Danh mục mẫu.</strong> Giá, tình trạng và ảnh chỉ dùng để minh họa.</p>}
+      <slot />
+    </main>
     <footer class="site-footer">
       <div class="wrap footer-content">
         <a href={path()}>Laptop Trần Lê</a>

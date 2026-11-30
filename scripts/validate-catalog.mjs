@@ -1,8 +1,9 @@
 import { readdir, readFile, lstat } from 'node:fs/promises';
 import { imageExtension, MAX_IMAGE_BYTES, validateProduct } from '../src/lib/product.ts';
 
-const products = new URL('../data/laptops/', import.meta.url);
-const images = new URL('../public/images/laptops/', import.meta.url);
+const demo = process.argv.includes('--demo');
+const products = new URL(demo ? '../demo-data/laptops/' : '../data/laptops/', import.meta.url);
+const images = new URL(demo ? '../demo-data/public/images/laptops/' : '../public/images/laptops/', import.meta.url);
 const found = new Set();
 const errors = [];
 const files = (await readdir(products)).filter((name) => name.endsWith('.json')).sort();

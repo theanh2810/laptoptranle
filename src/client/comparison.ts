@@ -1,7 +1,7 @@
 import { path } from '../lib/paths';
 import type { Laptop } from '../lib/product';
 
-const storageKey = 'laptop-tran-le:compare';
+const storageKey = import.meta.env.LAPTOP_DEMO ? 'laptop-tran-le:compare:demo' : 'laptop-tran-le:compare';
 const event = 'catalog:compare';
 let selected: string[] = [];
 try {

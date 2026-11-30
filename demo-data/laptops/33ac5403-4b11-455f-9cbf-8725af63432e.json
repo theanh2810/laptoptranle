@@ -1,0 +1,31 @@
+{
+  "id": "33ac5403-4b11-455f-9cbf-8725af63432e",
+  "name": "[Mẫu] Acer Nitro V 15",
+  "modelCode": "DEMO-AC-NITRO-01",
+  "brand": "Acer",
+  "price": 16890000,
+  "cpu": "Intel Core i5-13420H",
+  "ramGb": 16,
+  "storageGb": 512,
+  "screen": "IPS Full HD, 144 Hz",
+  "screenInches": 15.6,
+  "resolution": "1920 × 1080",
+  "gpu": "NVIDIA GeForce RTX 4050",
+  "os": "Windows 11",
+  "weightKg": 2.11,
+  "stock": 3,
+  "condition": "Mới",
+  "warrantyMonths": 12,
+  "useCases": [
+    "gaming",
+    "graphics"
+  ],
+  "storageType": "SSD NVMe",
+  "discontinued": false,
+  "images": [
+    "33ac5403-4b11-455f-9cbf-8725af63432e-acer.webp"
+  ],
+  "createdAt": "2026-11-18T02:00:00.000Z",
+  "updatedAt": "2026-11-18T02:00:00.000Z",
+  "description": "Dữ liệu dùng để thử website. Cấu hình, giá, tồn kho, bảo hành và ảnh đều mang tính minh họa."
+}
