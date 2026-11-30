@@ -1,6 +1,6 @@
 ---
 import Layout from '../components/Layout.astro';
-import { BRANDS, OPERATING_SYSTEMS, RAM, STATUSES, STORAGE_TYPES } from '../lib/product';
+import { BRANDS, OPERATING_SYSTEMS, RAM, STATUSES, STORAGE_TYPES, USE_CASES } from '../lib/product';
 
 const filters = [
   { key: 'brand', title: 'Hãng', values: BRANDS },
@@ -16,6 +16,12 @@ const filters = [
       <h1 id="catalog-title">Danh mục laptop</h1>
       <p class="muted">Tìm theo cấu hình, khoảng giá và so sánh tối đa 3 laptop.</p>
     </div>
+    <section class="usage-filters" id="usage-filters" aria-labelledby="usage-title" hidden>
+      <h2 id="usage-title">Chọn theo nhu cầu</h2>
+      <div class="usage-options">
+        {USE_CASES.map(({ id, label }) => <button class="button outline" type="button" data-use-case={id} aria-pressed="false" hidden>{label}</button>)}
+      </div>
+    </section>
     <div class="catalog-layout">
       <div id="filter-anchor">
         <aside class="filters panel" id="filters" aria-labelledby="filter-title">
@@ -33,6 +39,11 @@ const filters = [
                 ))}
               </fieldset>
             ))}
+            <fieldset class="filter-group" id="usage-options" hidden>
+              <legend>Nhu cầu sử dụng</legend>
+              {USE_CASES.map(({ id, label }) => <label hidden><input type="checkbox" name="useCases" value={id} />{label}</label>)}
+            </fieldset>
+            <div id="spec-filters"></div>
             <fieldset class="filter-group price-filter">
               <legend>Khoảng giá</legend>
               <label for="price-slider">Giá tối đa</label>
@@ -74,6 +85,7 @@ const filters = [
             </select>
           </label>
         </div>
+        <div id="active-filters" class="active-filters" role="group" aria-label="Bộ lọc đang áp dụng" hidden></div>
         <div id="catalog-grid" class="catalog-grid" aria-busy="true">
           {Array.from({ length: 4 }, () => <div class="skeleton" aria-hidden="true"></div>)}
         </div>

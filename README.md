@@ -1,6 +1,6 @@
 # Laptop Trần Lê
 
-Website danh mục tĩnh bằng Astro, TypeScript và Tailwind CSS. Trang công khai và CMS dùng cùng tên miền. Mở CMS trực tiếp tại `/quan-tri/`. Dữ liệu và ảnh nằm trong repo GitHub theo [đặc tả 1.3](laptop-web-fullspec.md).
+Website danh mục tĩnh bằng Astro, TypeScript và Tailwind CSS. Trang công khai và CMS dùng cùng tên miền. Mở CMS trực tiếp tại `/quan-tri/`. Dữ liệu và ảnh nằm trong repo GitHub theo [đặc tả 1.4](laptop-web-fullspec.md).
 
 ## Chạy tại máy
 
@@ -41,6 +41,7 @@ Mở `http://127.0.0.1:4321/quan-tri/`. Trong GitHub Actions, `GITHUB_REPOSITORY
 
 - Tạo [fine-grained personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) có ngày hết hạn, chỉ dành cho repo. Chọn **Contents: Read and write**, **Pull requests: Read and write**, **Actions: Read-only**. Với repo cá nhân, dùng tài khoản chủ repo. Nếu dùng Organization, tài khoản phải là thành viên được cấp quyền ghi và tuân thủ chính sách token của tổ chức.
 - Mở trực tiếp **`/quan-tri/`**, nhập token rồi chọn **Kết nối**. Dùng **Thêm laptop**, **Sửa** hoặc **Xóa**. Bấm **Lưu và xuất bản** để kiểm tra và gộp JSON và ảnh vào một commit. Nếu đã có cập nhật chờ xử lý, chọn **Tiếp tục**. Token được bỏ khi ngắt kết nối hoặc tải lại.
+- Để sản phẩm xuất hiện trong bộ lọc mới, chọn **Nhu cầu sử dụng** và điền GPU, kích thước màn hình trong CMS. Mã model, bảo hành và tình trạng máy có thể bổ sung khi đã xác nhận. Thông tin chung của cửa hàng nằm tại [src/lib/store.ts](src/lib/store.ts).
 - Trang công khai không đặt liên kết đến CMS. GitHub Pages công khai vẫn phục vụ màn hình kết nối nếu mở trực tiếp URL. GitHub kiểm tra quyền ghi khi CMS gọi API.
 - Thư mục dữ liệu là `data/laptops/`. Ảnh nằm tại `public/images/laptops/`. Khi cần khôi phục nội dung đã xuất bản, dùng revert pull request trong GitHub và kiểm tra lần deploy mới.
 

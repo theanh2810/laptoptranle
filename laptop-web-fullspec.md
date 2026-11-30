@@ -1,7 +1,7 @@
 # 🖥️ Đặc Tả Đầy Đủ — Web Laptop Trần Lê
 
 > **Domain**: laptoptranle.vn  
-> **Phiên bản tài liệu**: 1.3  
+> **Phiên bản tài liệu**: 1.4\
 > **Ngày**: 30/11/2026  
 > **Trạng thái**: Chờ duyệt ✍️
 
@@ -31,7 +31,7 @@
 Web **Laptop Trần Lê** là trang hiển thị và quản lý sản phẩm laptop. Hệ thống gồm 2 phần:
 - **Phía khách hàng (Public)**: Xem danh sách, tìm kiếm, so sánh laptop
 - **Phía quản trị (CMS)**: Mở trực tiếp đường dẫn `/quan-tri/` trên cùng website để nhập liệu, thêm, sửa, xóa laptop và ảnh. Mục quản trị không xuất hiện trên trang chủ hoặc điều hướng công khai. CMS ghi dữ liệu vào repo thông qua GitHub API.
-- **Phạm vi**: Danh mục thông tin công khai để xem và so sánh. Đối chiếu mục đích vận hành với chính sách GitHub Pages tại mục 12.1.
+- **Phạm vi**: Danh mục công khai để tìm, xem, so sánh và liên hệ cửa hàng. Liên hệ bằng điện thoại hoặc Zalo, xem chỉ đường qua Google Maps. Đối chiếu mục đích vận hành với chính sách GitHub Pages tại mục 12.1.
 
 ### 1.2 Mục Tiêu
 | Mục tiêu | Mô tả |
@@ -229,6 +229,10 @@ flowchart TD
 ---
 
 ### 4.4 Trang Chi Tiết `/laptops/[id]`
+
+- Hiển thị mã model và nút **Sao chép mã máy** khi sản phẩm có mã. Đặt thông tin bảo hành, tình trạng máy, tình trạng pin đã kiểm tra và ghi chú ngoại hình ngay dưới giá và trạng thái hàng khi có dữ liệu.
+- Trang chi tiết đặt khối **Liên hệ cửa hàng** gần thông tin sản phẩm. Footer công khai cũng có địa chỉ **123 Trường Chinh, TP. Huế** và số điện thoại/Zalo **0909 903 678**. Các liên kết mở gọi điện, Zalo hoặc chỉ đường trên Google Maps.
+- Giữ ảnh và phần thông tin xếp dọc trên mobile. Các nút liên hệ tự xuống dòng khi thiếu chiều ngang.
 
 ```
 ┌─────────────────────────────────────────────────────┐
@@ -517,6 +521,8 @@ Large:   > 1280px   (xl)  → 4 cột card
 - Ảnh nằm trong `public/images/laptops/`, đặt tên `<id>-<ten-anh>.<ext>` bằng chữ thường, số và dấu gạch nối. Đặt tên mới khi thay nội dung ảnh. `images` là mảng tên tệp theo thứ tự hiển thị. Mảng rỗng dùng placeholder.
 - Các khóa trong mẫu là bắt buộc. `storageGb` là số nguyên dương, `storageType` nhận `SSD NVMe`, `SSD` hoặc `HDD`. `discontinued` là boolean, ban đầu là `false`. Ngày giờ dùng ISO 8601 UTC. Các trường còn lại theo mục 2.
 - Trường tùy chọn gồm `description`, `resolution`, `gpu`, `ports` và `os` (chuỗi), `batteryHours` và `weightKg` (số dương theo giờ và kg). `os` nhận `Windows 11`, `macOS`, `FreeDOS`, `Linux` hoặc `Khác`. Khi thiếu thông số, hiển thị “—” và bỏ qua khi đánh giá thông số tốt hơn.
+- Các trường sản phẩm bổ sung đều tùy chọn. `modelCode` tối đa 80 ký tự. `warrantyMonths` là số nguyên từ 0, với 0 hiển thị “Không bảo hành”. `condition` là “Mới”, “Đã qua sử dụng” hoặc “Trưng bày”. `conditionNotes` tối đa 600 ký tự, dùng cho ghi chú ngoại hình hoặc phụ kiện đi kèm. `batteryHealthPercent` là số nguyên từ 0 đến 100 và chỉ nhập khi có số đo thực tế. `screenInches` là số dương tính theo inch.
+- `useCases` chứa các mã phân loại `office` (Học tập – Văn phòng), `gaming` (Gaming), `graphics` (Đồ họa) và `lightweight` (Mỏng nhẹ). CMS cho phép chọn nhiều mục. Tệp JSON cũ tiếp tục hợp lệ khi thiếu các trường bổ sung.
 
 ```json
 {
@@ -563,7 +569,7 @@ Dùng `new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })`. 
 ## 9. Nghiệp Vụ Tìm Kiếm & Lọc
 
 ### 9.1 Tìm Kiếm
-- Tìm theo: **Tên laptop** (case-insensitive, loại bỏ dấu)
+- Tìm theo **tên laptop** và **mã model**, không phân biệt hoa thường và dấu. Khi gõ mã, cho phép bỏ khoảng trắng và các dấu phân cách `-`, `_`, `.`.
 - Tìm kiếm **real-time**: debounce 300 ms trên trình duyệt, dùng catalog sinh khi build
 - Hiển thị số kết quả: "Hiển thị 5 / 47 laptop"
 
@@ -577,6 +583,12 @@ Dùng `new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })`. 
 | Loại ổ cứng | Multi-checkbox | SSD NVMe, SSD, HDD |
 | Hệ điều hành | Multi-checkbox | Danh sách ở mục 8.1 |
 | Trạng thái | Multi-checkbox | Còn hàng, Hết hàng, Ngừng kinh doanh |
+| Nhu cầu sử dụng | Chọn nhanh và multi-checkbox | Chỉ hiển thị nhóm đã có sản phẩm được gắn nhãn |
+| GPU | Multi-checkbox | Các mẫu GPU có trong danh mục |
+| Dung lượng SSD | Multi-checkbox | Dung lượng từ sản phẩm dùng SSD hoặc SSD NVMe |
+| Kích thước màn hình | Multi-checkbox | Kích thước inch đã nhập trong CMS |
+
+Hiển thị các bộ lọc đang áp dụng trên danh sách và cho gỡ từng bộ lọc. Bộ lọc thông số chỉ xuất hiện khi catalog có dữ liệu tương ứng.
 
 ### 9.3 Sắp Xếp
 
@@ -607,6 +619,7 @@ Dùng `new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })`. 
 - Thông số **giống nhau** giữa các laptop: hiển thị bình thường
 - Thông số **khác nhau**: Cell có nền vàng nhạt `#FEF9C3`
 - Thông số tốt hơn (RAM cao hơn, pin lâu hơn, nhẹ hơn): **in đậm + icon ⭐**
+- Nút **Chỉ hiện điểm khác nhau** ẩn hàng có cùng giá trị. Nếu toàn bộ laptop đều thiếu một thông số, bảng bỏ hàng đó. Khi bật chế độ này mà không có khác biệt, hiển thị thông báo ngay dưới bảng.
 
 ---
 
@@ -671,7 +684,10 @@ README.md                    Hướng dẫn cập nhật và triển khai
 - [ ] Trang chủ và điều hướng công khai không chứa mục Quản trị. Đường dẫn `/quan-tri/` mở được trực tiếp, có `noindex` và chỉ hiển thị màn hình kết nối trước khi đăng nhập. Người thiếu token hợp lệ hoặc thiếu quyền không ghi được dữ liệu.
 - [ ] Danh mục tìm kiếm không dấu, lọc, sắp xếp và phân trang 12 sản phẩm. Đổi từ khóa, bộ lọc hoặc sắp xếp đưa về trang 1.
 - [ ] Link chi tiết mở trực tiếp, có ảnh thay thế nếu thiếu ảnh, và trả về 404 khi sản phẩm bị xóa.
+- [ ] Nút gọi, Zalo và chỉ đường dùng đúng thông tin cửa hàng. Dữ liệu mã máy, bảo hành và tình trạng chỉ xuất hiện khi đã được nhập.
+- [ ] Mã model tìm được khi gõ thiếu dấu phân cách. Các lựa chọn nhu cầu, GPU, dung lượng SSD và kích thước màn hình lọc đúng và có thể bỏ từng lựa chọn.
 - [ ] Chọn tối đa ba laptop, tải lại vẫn giữ lựa chọn trên cùng domain. Hệ thống bỏ ID đã xóa. Bảng cuộn ngang trên mobile.
+- [ ] Chế độ chỉ hiện điểm khác nhau ẩn các hàng giống nhau và hiển thị thông báo nếu không còn hàng nào.
 - [ ] Quản trị viên thêm, sửa, xóa và sắp xếp ảnh bằng form CMS. Một lần lưu hợp lệ tạo đúng một cập nhật gồm cả JSON và ảnh. Kiểm tra lỗi giữ bản đang xuất bản. Thử lại sau lỗi mạng không tạo sản phẩm trùng.
 - [ ] CMS phân biệt đang kiểm tra, đang xuất bản và đã xuất bản. Tải lại trang xóa phiên kết nối và cho tiếp tục cập nhật đang chờ sau khi kết nối lại.
 - [ ] Ảnh hợp lệ đúng 5.000.000 byte qua kiểm tra. Ảnh quá giới hạn, ảnh thiếu, trùng ID hoặc JSON sai gây lỗi build và giữ bản đang xuất bản.

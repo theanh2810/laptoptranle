@@ -58,3 +58,16 @@ thumbnails.forEach((button) => button.addEventListener('click', () => {
   gallery.src = button.dataset.image;
   thumbnails.forEach((thumb) => thumb.setAttribute('aria-pressed', String(thumb === button)));
 }));
+
+const copyModel = document.querySelector<HTMLButtonElement>('[data-copy-model]');
+copyModel?.addEventListener('click', async () => {
+  const model = copyModel.dataset.copyModel;
+  if (!model) return;
+  const feedback = byId('model-copy-status');
+  try {
+    await navigator.clipboard.writeText(model);
+    feedback.textContent = 'Đã sao chép mã máy.';
+  } catch {
+    feedback.textContent = 'Hãy chọn và sao chép mã ' + model + '.';
+  }
+});

@@ -3,6 +3,13 @@ export const RAM = [4, 8, 16, 32, 64] as const;
 export const STORAGE_TYPES = ['SSD NVMe', 'SSD', 'HDD'] as const;
 export const OPERATING_SYSTEMS = ['Windows 11', 'macOS', 'FreeDOS', 'Linux', 'Khác'] as const;
 export const STATUSES = ['Còn hàng', 'Hết hàng', 'Ngừng kinh doanh'] as const;
+export const CONDITIONS = ['Mới', 'Đã qua sử dụng', 'Trưng bày'] as const;
+export const USE_CASES = [
+  { id: 'office', label: 'Học tập – Văn phòng' },
+  { id: 'gaming', label: 'Gaming' },
+  { id: 'graphics', label: 'Đồ họa' },
+  { id: 'lightweight', label: 'Mỏng nhẹ' },
+] as const;
 export const MAX_IMAGES = 5;
 export const MAX_IMAGE_BYTES = 5_000_000;
 export const PRODUCT_DIR = 'data/laptops';
@@ -31,12 +38,32 @@ export interface Laptop {
   os?: typeof OPERATING_SYSTEMS[number];
   batteryHours?: number;
   weightKg?: number;
+  modelCode?: string;
+  warrantyMonths?: number;
+  condition?: typeof CONDITIONS[number];
+  conditionNotes?: string;
+  batteryHealthPercent?: number;
+  useCases?: (typeof USE_CASES[number]['id'])[];
+  screenInches?: number;
 }
 
 const priceFormatter = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
+const numberFormatter = new Intl.NumberFormat('vi-VN');
 export const formatPrice = (value: number) => priceFormatter.format(value);
+export const formatScreenSize = (value: number) => numberFormatter.format(value) + ' inch';
+export const formatWarranty = (months: number | undefined) =>
+  months === undefined ? undefined : months === 0 ? 'Không bảo hành' : numberFormatter.format(months) + ' tháng';
 export const normalizeSearch = (text: string) =>
   text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('vi').replace(/đ/g, 'd').trim();
+
+export function matchesProductSearch(product: Laptop, query: string) {
+  if (normalizeSearch(product.name).includes(query)) return true;
+  if (!product.modelCode) return false;
+  const modelCode = normalizeSearch(product.modelCode);
+  const compact = (text: string) => text.replace(/[\s._-]+/g, '');
+  const typedCode = compact(query);
+  return modelCode.includes(query) || (typedCode.length > 0 && compact(modelCode).includes(typedCode));
+}
 
 export function status(product: Laptop) {
   if (product.discontinued) return { label: STATUSES[2], key: 'discontinued' };
@@ -85,12 +112,20 @@ export function validateProduct(value: unknown, fileId?: string): Record<string,
   'Chỉ dùng tối đa 5 tên ảnh JPG, PNG hoặc WebP đúng định dạng và không trùng.');
   check('createdAt', timestamp(p.createdAt), 'Ngày tạo phải dùng ISO 8601 UTC.');
   check('updatedAt', timestamp(p.updatedAt) && (!timestamp(p.createdAt) || Date.parse(String(p.updatedAt)) >= Date.parse(String(p.createdAt))), 'Ngày cập nhật phải dùng ISO 8601 UTC và không sớm hơn ngày tạo.');
-  for (const field of ['description', 'resolution', 'gpu', 'ports']) {
-    if (p[field] !== undefined) check(field, text(p[field], field === 'description' ? 2000 : Infinity), 'Nhập văn bản hợp lệ' + (field === 'description' ? ' (tối đa 2000 ký tự).' : '.'));
+  const optionalTextLimits = { description: 2000, modelCode: 80, conditionNotes: 600, resolution: Infinity, gpu: Infinity, ports: Infinity };
+  for (const [field, limit] of Object.entries(optionalTextLimits)) {
+    if (p[field] !== undefined) check(field, text(p[field], limit), Number.isFinite(limit) ? `Nhập văn bản hợp lệ (tối đa ${limit} ký tự).` : 'Nhập văn bản hợp lệ.');
   }
-  for (const field of ['batteryHours', 'weightKg']) {
+  for (const field of ['batteryHours', 'weightKg', 'screenInches']) {
     if (p[field] !== undefined) check(field, positive(p[field]), 'Nhập một số lớn hơn 0.');
   }
   if (p.os !== undefined) check('os', has(OPERATING_SYSTEMS, p.os), 'Chọn hệ điều hành trong danh sách.');
+  if (p.warrantyMonths !== undefined) check('warrantyMonths', integer(p.warrantyMonths, 0), 'Nhập số tháng bảo hành là số nguyên từ 0 trở lên.');
+  if (p.condition !== undefined) check('condition', has(CONDITIONS, p.condition), 'Chọn tình trạng máy trong danh sách.');
+  const health = p.batteryHealthPercent;
+  if (health !== undefined) check('batteryHealthPercent', typeof health === 'number' && integer(health, 0) && health <= 100, 'Nhập tình trạng pin từ 0 đến 100%.');
+  const useCases = p.useCases;
+  if (useCases !== undefined) check('useCases', Array.isArray(useCases) && new Set(useCases).size === useCases.length &&
+    useCases.every((id) => USE_CASES.some((option) => option.id === id)), 'Chọn nhu cầu trong danh sách, mỗi nhu cầu một lần.');
   return problems;
 }

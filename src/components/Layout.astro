@@ -2,6 +2,7 @@
 import '@fontsource-variable/inter';
 import '../styles/global.css';
 import { path } from '../lib/paths';
+import StoreContact from './StoreContact.astro';
 
 const { title, description = 'Xem, tìm kiếm và so sánh laptop tại Laptop Trần Lê.', home = false, admin = false } = Astro.props;
 const canonical = !admin && Astro.site && new URL(Astro.url.pathname, Astro.site);
@@ -31,15 +32,20 @@ const canonical = !admin && Astro.site && new URL(Astro.url.pathname, Astro.site
         </nav>
         {home && (
           <div class="header-search">
-            <label class="sr-only" for="catalog-search">Tìm theo tên laptop</label>
+            <label class="sr-only" for="catalog-search">Tìm theo tên hoặc mã laptop</label>
             <span class="search-icon" aria-hidden="true"></span>
-            <input type="search" id="catalog-search" placeholder="Tìm kiếm laptop..." autocomplete="off" />
+            <input type="search" id="catalog-search" placeholder="Tìm theo tên hoặc mã máy..." autocomplete="off" />
           </div>
         )}
       </div>
     </header>
     <main id="noi-dung" class="wrap main" tabindex="-1"><slot /></main>
-    <footer class="site-footer"><div class="wrap"><a href={path()}>Laptop Trần Lê</a></div></footer>
+    <footer class="site-footer">
+      <div class="wrap footer-content">
+        <a href={path()}>Laptop Trần Lê</a>
+        {!admin && <StoreContact compact />}
+      </div>
+    </footer>
     {!admin && <aside class="compare-bar" id="compare-bar" aria-label="Danh sách so sánh" hidden>
       <div class="wrap compare-bar-inner">
         <strong id="compare-count"></strong>
