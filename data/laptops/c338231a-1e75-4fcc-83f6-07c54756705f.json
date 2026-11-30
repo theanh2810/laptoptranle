@@ -1,0 +1,21 @@
+{
+  "id": "c338231a-1e75-4fcc-83f6-07c54756705f",
+  "createdAt": "2026-11-30T04:25:13.740Z",
+  "updatedAt": "2026-11-30T04:25:13.740Z",
+  "images": [],
+  "discontinued": false,
+  "name": "Laptop acer nitro gaming",
+  "brand": "Acer",
+  "cpu": "8",
+  "storageType": "SSD",
+  "screen": "16 inch",
+  "price": 15000000,
+  "stock": 1,
+  "ramGb": 16,
+  "storageGb": 512,
+  "resolution": "144 Hz",
+  "ports": "USB",
+  "os": "Windows 11",
+  "batteryHours": 48,
+  "weightKg": 1.4
+}
