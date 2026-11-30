@@ -6,9 +6,11 @@
   "engines": { "node": "^22.22.0" },
   "scripts": {
     "dev": "astro dev",
+    "dev:demo": "astro dev --config astro.demo.config.mjs",
     "build": "astro build",
     "preview": "astro preview",
-    "validate:catalog": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/validate-catalog.mjs"
+    "validate:catalog": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/validate-catalog.mjs",
+    "validate:demo": "npm run validate:catalog -- --demo"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.0",

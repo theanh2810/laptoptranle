@@ -1,0 +1,31 @@
+{
+  "id": "7a858ce6-e681-4a0a-87a0-644488c0442f",
+  "name": "[Mẫu] HP Pavilion Aero 13",
+  "modelCode": "DEMO-HP-AERO-05",
+  "brand": "HP",
+  "price": 13490000,
+  "cpu": "AMD Ryzen 5 7535U",
+  "ramGb": 8,
+  "storageGb": 512,
+  "screen": "IPS WUXGA chống chói",
+  "screenInches": 13.3,
+  "resolution": "1920 × 1200",
+  "gpu": "AMD Radeon Graphics",
+  "os": "Windows 11",
+  "weightKg": 0.99,
+  "stock": 4,
+  "condition": "Trưng bày",
+  "warrantyMonths": 6,
+  "useCases": [
+    "office",
+    "lightweight"
+  ],
+  "storageType": "SSD NVMe",
+  "discontinued": false,
+  "images": [
+    "7a858ce6-e681-4a0a-87a0-644488c0442f-hp.webp"
+  ],
+  "createdAt": "2026-11-14T02:00:00.000Z",
+  "updatedAt": "2026-11-14T02:00:00.000Z",
+  "description": "Dữ liệu dùng để thử website. Cấu hình, giá, tồn kho, bảo hành và ảnh đều mang tính minh họa."
+}

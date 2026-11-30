@@ -218,6 +218,7 @@ select {
 .connection-panel form { display: grid; gap: 0.45rem; margin-block: 1rem; }
 .connection-panel form .button { justify-self: start; }
 .notice { margin-top: 0.6rem; padding: 0.55rem 0.65rem; border-radius: 6px; background: #fffbeb; color: #854d0e; }
+.demo-notice { margin: 0 0 1rem; }
 #cms-auth-status:not(:empty), #cms-editor-status:not(:empty), #cms-workspace-status:not(:empty) { margin-block: 0.55rem; }
 .cms-session { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
 #cms-workspace { display: grid; align-items: start; gap: 1rem; }

@@ -1,0 +1,31 @@
+{
+  "id": "6ceba22b-17fe-43be-a512-a7f48212ce33",
+  "name": "[Mẫu] Asus TUF Gaming A15",
+  "modelCode": "DEMO-AS-TUF-04",
+  "brand": "Asus",
+  "price": 20490000,
+  "cpu": "AMD Ryzen 7 7735HS",
+  "ramGb": 32,
+  "storageGb": 1024,
+  "screen": "IPS Full HD, 144 Hz",
+  "screenInches": 15.6,
+  "resolution": "1920 × 1080",
+  "gpu": "NVIDIA GeForce RTX 4060",
+  "os": "Windows 11",
+  "weightKg": 2.2,
+  "stock": 0,
+  "condition": "Mới",
+  "warrantyMonths": 24,
+  "useCases": [
+    "gaming",
+    "graphics"
+  ],
+  "storageType": "SSD NVMe",
+  "discontinued": false,
+  "images": [
+    "6ceba22b-17fe-43be-a512-a7f48212ce33-asus.webp"
+  ],
+  "createdAt": "2026-11-15T02:00:00.000Z",
+  "updatedAt": "2026-11-15T02:00:00.000Z",
+  "description": "Dữ liệu dùng để thử website. Cấu hình, giá, tồn kho, bảo hành và ảnh đều mang tính minh họa."
+}
