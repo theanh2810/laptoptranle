@@ -34,6 +34,11 @@ jobs:
       - run: npm ci
       - run: npm run validate:catalog
       - run: npm run build
+      - run: npm run validate:demo
+      - name: Build trang demo
+        run: npm run build -- --config astro.demo.config.mjs --outDir dist/demo
+        env:
+          DEMO_PAGES: '1'
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
