@@ -1,20 +1,39 @@
 ---
-import { BRANDS, OPERATING_SYSTEMS, RAM, STORAGE_TYPES } from '../lib/product';
+import { BRANDS, CONDITIONS, OPERATING_SYSTEMS, RAM, STORAGE_TYPES, USE_CASES, type Laptop } from '../lib/product';
 
 const repo = process.env.GITHUB_REPOSITORY || '';
 const branch = process.env.CATALOG_BRANCH || 'main';
-const basics = [
+type EditorField = {
+  title: string;
+  name: keyof Laptop;
+  type?: 'text' | 'number' | 'textarea';
+  options?: readonly (string | number)[];
+  required?: boolean;
+  maxlength?: number;
+  min?: number;
+  max?: number;
+  step?: number | 'any';
+};
+const basics: EditorField[] = [
   { title: 'Tên laptop', name: 'name', required: true, maxlength: 200, type: 'text' },
   { title: 'Hãng', name: 'brand', required: true, options: BRANDS },
+  { title: 'Mã model', name: 'modelCode', maxlength: 80, type: 'text' },
   { title: 'Giá (VNĐ)', name: 'price', required: true, type: 'number', min: 1, step: 1 },
   { title: 'Tồn kho', name: 'stock', required: true, type: 'number', min: 0, step: 1 },
 ];
-const specs = [
+const warranty: EditorField[] = [
+  { title: 'Tình trạng máy', name: 'condition', options: CONDITIONS },
+  { title: 'Bảo hành (tháng)', name: 'warrantyMonths', type: 'number', min: 0, step: 1 },
+  { title: 'Tình trạng pin (%)', name: 'batteryHealthPercent', type: 'number', min: 0, max: 100, step: 1 },
+  { title: 'Ghi chú ngoại hình và tình trạng máy', name: 'conditionNotes', maxlength: 600, type: 'textarea' },
+];
+const specs: EditorField[] = [
   { title: 'CPU', name: 'cpu', required: true, type: 'text' },
   { title: 'RAM (GB)', name: 'ramGb', required: true, options: RAM },
   { title: 'Dung lượng ổ cứng (GB)', name: 'storageGb', required: true, type: 'number', min: 1, step: 1 },
   { title: 'Loại ổ cứng', name: 'storageType', required: true, options: STORAGE_TYPES },
   { title: 'Màn hình', name: 'screen', required: true, type: 'text' },
+  { title: 'Kích thước màn hình (inch)', name: 'screenInches', type: 'number', min: 0.1, step: 'any' },
   { title: 'Độ phân giải', name: 'resolution', type: 'text' },
   { title: 'Card đồ họa', name: 'gpu', type: 'text' },
   { title: 'Cổng kết nối', name: 'ports', type: 'text' },
@@ -22,7 +41,11 @@ const specs = [
   { title: 'Pin (giờ)', name: 'batteryHours', type: 'number', min: 0, step: 'any' },
   { title: 'Khối lượng (kg)', name: 'weightKg', type: 'number', min: 0, step: 'any' },
 ];
-const groups = [{ title: 'Thông tin chung và tồn kho', fields: basics }, { title: 'Thông số kỹ thuật', fields: specs }];
+const groups = [
+  { title: 'Thông tin chung và tồn kho', fields: basics },
+  { title: 'Tình trạng và bảo hành', fields: warranty },
+  { title: 'Thông số kỹ thuật', fields: specs },
+];
 ---
 <section id="cms-pane" data-repo={repo} data-branch={branch} aria-labelledby="cms-title">
   <div class="page-heading"><h1 id="cms-title">Quản trị sản phẩm</h1></div>
@@ -50,7 +73,7 @@ const groups = [{ title: 'Thông tin chung và tồn kho', fields: basics }, { t
         <button type="button" class="button primary" id="cms-add">+ Thêm laptop</button>
       </div>
       <label class="sr-only" for="cms-search">Tìm laptop trong danh mục quản trị</label>
-      <input type="search" id="cms-search" placeholder="Tìm laptop..." />
+      <input type="search" id="cms-search" placeholder="Tìm theo tên hoặc mã máy..." />
       <div id="cms-products"></div>
     </section>
 
@@ -62,19 +85,20 @@ const groups = [{ title: 'Thông tin chung và tồn kho', fields: basics }, { t
             <legend>{title}</legend>
             <div class="form-grid">
               {fields.map((field) => (
-                <div class="form-field">
-                  <label for={'edit-' + field.name}>{field.title}{'required' in field && field.required && ' *'}</label>
-                  {'options' in field && field.options ? (
-                    <select id={'edit-' + field.name} name={field.name} required={'required' in field && field.required} aria-describedby={'error-' + field.name}>
+                <div class:list={['form-field', { 'form-wide': field.type === 'textarea' }]}>
+                  <label for={'edit-' + field.name}>{field.title}{field.required && ' *'}</label>
+                  {field.options ? (
+                    <select id={'edit-' + field.name} name={field.name} required={field.required} aria-describedby={'error-' + field.name}>
                       <option value="">Chọn {field.title.toLowerCase()}</option>
                       {field.options.map((option) => <option value={option}>{option}</option>)}
                     </select>
+                  ) : field.type === 'textarea' ? (
+                    <textarea id={'edit-' + field.name} name={field.name} rows="3" maxlength={field.maxlength}
+                      aria-describedby={'error-' + field.name}></textarea>
                   ) : (
                     <input id={'edit-' + field.name} name={field.name} type={field.type}
-                      required={'required' in field && field.required}
-                      maxlength={'maxlength' in field ? field.maxlength : undefined}
-                      min={'min' in field ? field.min : undefined}
-                      step={'step' in field ? field.step : undefined} aria-describedby={'error-' + field.name} />
+                      required={field.required} maxlength={field.maxlength} min={field.min} max={field.max}
+                      step={field.step} aria-describedby={'error-' + field.name} />
                   )}
                   <small class="field-error" id={'error-' + field.name}></small>
                 </div>
@@ -88,6 +112,13 @@ const groups = [{ title: 'Thông tin chung và tồn kho', fields: basics }, { t
             </div>
           </fieldset>
         ))}
+        <fieldset class="editor-group" id="edit-useCases" aria-describedby="error-useCases">
+          <legend>Nhu cầu sử dụng</legend>
+          <div class="editor-options">
+            {USE_CASES.map(({ id, label }) => <label><input type="checkbox" name="useCases" value={id} /> {label}</label>)}
+          </div>
+          <small class="field-error" id="error-useCases"></small>
+        </fieldset>
         <fieldset class="editor-group">
           <legend>Ảnh sản phẩm</legend>
           <div class="drop-area" id="cms-drop">

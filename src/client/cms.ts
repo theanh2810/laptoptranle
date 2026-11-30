@@ -1,6 +1,6 @@
 import { imagePath } from '../lib/paths';
 import {
-  formatPrice, imageExtension, MAX_IMAGE_BYTES, MAX_IMAGES, normalizeSearch, status, validateProduct, type Laptop,
+  formatPrice, imageExtension, matchesProductSearch, MAX_IMAGE_BYTES, MAX_IMAGES, normalizeSearch, status, validateProduct, type Laptop,
 } from '../lib/product';
 import { GitHub, type Change, type PublishedLaptop, type Pull } from '../lib/github';
 import { badge, button, byId, element, link } from './dom';
@@ -45,9 +45,9 @@ const deleteOperations = new Map<string, string>();
 const monitored = new Set<number>();
 const managedRows = new Map<number, { row: HTMLLIElement; state: HTMLElement; resume: HTMLButtonElement; external: HTMLAnchorElement }>();
 
-const optionalNumbers = ['batteryHours', 'weightKg'];
+const optionalNumbers = ['batteryHours', 'weightKg', 'screenInches', 'warrantyMonths', 'batteryHealthPercent'];
 const requiredNumbers = ['price', 'stock', 'ramGb', 'storageGb'];
-const optionalStrings = ['description', 'resolution', 'gpu', 'ports', 'os'];
+const optionalStrings = ['description', 'resolution', 'gpu', 'ports', 'os', 'modelCode', 'condition', 'conditionNotes'];
 const requiredStrings = ['name', 'brand', 'cpu', 'storageType', 'screen'];
 const controls = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[name]')];
 
@@ -78,7 +78,7 @@ function enableEditor() {
 function setError(name: string, error: string) {
   const text = document.getElementById('error-' + name);
   if (text) text.textContent = error;
-  const control = form.elements.namedItem(name);
+  const control = name === 'useCases' ? document.getElementById('edit-useCases') : form.elements.namedItem(name);
   if (control instanceof HTMLElement) {
     if (error) control.setAttribute('aria-invalid', 'true');
     else control.removeAttribute('aria-invalid');
@@ -109,7 +109,9 @@ function edit(original?: PublishedLaptop) {
   byId('editor-title').textContent = current ? 'Sửa laptop' : 'Thêm laptop';
   for (const control of controls) {
     const value = current?.[control.name as keyof Laptop];
-    if (control instanceof HTMLInputElement && control.type === 'checkbox') control.checked = Boolean(value);
+    if (control instanceof HTMLInputElement && control.type === 'checkbox') {
+      control.checked = Array.isArray(value) ? value.some((item) => item === control.value) : value === true;
+    }
     else control.value = value === undefined ? '' : String(value);
   }
   if (!current) field('stock').value = '0';
@@ -129,6 +131,8 @@ function readProduct(current: Editor) {
   for (const name of requiredNumbers) result[name] = field(name).value === '' ? undefined : Number(field(name).value);
   for (const name of optionalStrings) if (field(name).value.trim()) result[name] = field(name).value.trim();
   for (const name of optionalNumbers) if (field(name).value !== '') result[name] = Number(field(name).value);
+  const useCases = [...form.querySelectorAll<HTMLInputElement>('input[name="useCases"]:checked')].map((input) => input.value);
+  if (useCases.length) result.useCases = useCases;
   return result;
 }
 
@@ -184,7 +188,7 @@ function renderPhotos() {
 
 function renderProducts() {
   const query = normalizeSearch(search.value);
-  const items = products.filter(({ product }) => normalizeSearch(product.name).includes(query));
+  const items = products.filter(({ product }) => matchesProductSearch(product, query));
   if (!items.length) {
     list.replaceChildren(element('p', products.length ? 'Không tìm thấy laptop phù hợp.' : 'Chưa có sản phẩm nào.', 'muted'));
     return;
@@ -193,7 +197,7 @@ function renderProducts() {
     const { product } = item;
     const entry = element('li', '', 'cms-product');
     const info = element('div');
-    info.append(element('strong', product.name), element('p', product.brand + ' · ' + formatPrice(product.price), 'muted'));
+    info.append(element('strong', product.name), element('p', [product.brand, product.modelCode, formatPrice(product.price)].filter(Boolean).join(' · '), 'muted'));
     const actions = element('div', '', 'cms-row-actions');
     const editButton = button('Sửa');
     const deleteButton = button('Xóa', 'button ghost text-danger');

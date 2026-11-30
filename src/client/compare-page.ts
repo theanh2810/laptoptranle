@@ -1,5 +1,5 @@
 import { detailPath, path } from '../lib/paths';
-import { formatPrice, status, type Laptop } from '../lib/product';
+import { formatPrice, formatScreenSize, formatWarranty, status, type Laptop } from '../lib/product';
 import { badge, button, byId, element, link, productImage } from './dom';
 import { changeComparison, clearComparison, loadCatalog, selectedProducts, subscribeComparison } from './comparison';
 
@@ -9,6 +9,9 @@ const picker = byId('comparison-picker');
 const dropdown = byId<HTMLSelectElement>('comparison-select');
 const add = byId<HTMLButtonElement>('comparison-add');
 const clear = byId<HTMLButtonElement>('clear-comparison');
+const controls = byId('comparison-controls');
+const differences = byId<HTMLInputElement>('comparison-differences');
+const noDifferences = byId('comparison-no-differences');
 let catalog: Laptop[] | undefined;
 
 const rows: { label: string; get: (p: Laptop) => string | number | undefined; unit?: string; best?: 'min' | 'max' }[] = [
@@ -16,14 +19,23 @@ const rows: { label: string; get: (p: Laptop) => string | number | undefined; un
   { label: 'RAM', get: (p) => p.ramGb, unit: 'GB', best: 'max' },
   { label: 'Ổ cứng', get: (p) => p.storageGb + ' GB ' + p.storageType },
   { label: 'Màn hình', get: (p) => p.screen },
+  { label: 'Kích thước màn hình', get: (p) => p.screenInches === undefined ? undefined : formatScreenSize(p.screenInches) },
   { label: 'Độ phân giải', get: (p) => p.resolution },
   { label: 'GPU', get: (p) => p.gpu },
   { label: 'Pin', get: (p) => p.batteryHours, unit: 'giờ', best: 'max' },
   { label: 'Khối lượng', get: (p) => p.weightKg, unit: 'kg', best: 'min' },
   { label: 'Cổng kết nối', get: (p) => p.ports },
   { label: 'Hệ điều hành', get: (p) => p.os },
+  { label: 'Tình trạng máy', get: (p) => p.condition },
+  { label: 'Bảo hành', get: (p) => formatWarranty(p.warrantyMonths) },
   { label: 'Trạng thái', get: (p) => status(p).label },
 ];
+
+function applyDifferenceFilter() {
+  const rows = [...container.querySelectorAll<HTMLTableRowElement>('tr[data-difference]')];
+  for (const row of rows) row.hidden = differences.checked && row.dataset.difference === 'false';
+  noDifferences.hidden = controls.hidden || !differences.checked || rows.some((row) => !row.hidden);
+}
 
 function render() {
   if (!catalog) return;
@@ -37,6 +49,8 @@ function render() {
   dropdown.value = eligible.some((p) => p.id === active) ? active : '';
   add.disabled = !dropdown.value;
   note.hidden = products.length >= 2;
+  controls.hidden = products.length < 2;
+  noDifferences.hidden = true;
   note.textContent = `Đã chọn ${products.length}/3 laptop. Chọn ít nhất 2 laptop để so sánh.`;
   container.hidden = products.length === 0;
   container.replaceChildren();
@@ -60,12 +74,14 @@ function render() {
   const body = table.createTBody();
   if (products.length >= 2) for (const row of rows) {
     const values = products.map(row.get);
+    if (values.every((value) => value === undefined)) continue;
     const numeric = values.filter((value): value is number => typeof value === 'number');
     const best = row.best && new Set(numeric).size > 1
       ? (row.best === 'min' ? Math.min(...numeric) : Math.max(...numeric))
       : undefined;
     const different = new Set(values).size > 1;
     const tr = body.insertRow();
+    tr.dataset.difference = String(different);
     const label = element('th', row.label);
     label.scope = 'row';
     tr.append(label);
@@ -83,6 +99,7 @@ function render() {
     }
   }
   container.append(table);
+  applyDifferenceFilter();
 }
 
 async function load() {
@@ -105,5 +122,6 @@ clear.addEventListener('click', () => {
 });
 dropdown.addEventListener('change', () => { add.disabled = !dropdown.value; });
 add.addEventListener('click', () => { if (dropdown.value) changeComparison(dropdown.value); });
+differences.addEventListener('change', applyDifferenceFilter);
 subscribeComparison(render);
 void load();

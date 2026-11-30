@@ -8,7 +8,11 @@ import { path } from '../../lib/paths';
     <button type="button" class="button ghost" id="clear-comparison" hidden>Xóa tất cả</button>
   </div>
   <p id="comparison-note" class="muted" role="status">Đang tải dữ liệu so sánh…</p>
+  <div id="comparison-controls" class="comparison-controls" hidden>
+    <label><input type="checkbox" id="comparison-differences" /> Chỉ hiện điểm khác nhau</label>
+  </div>
   <div id="comparison-table" class="comparison-table" tabindex="0" role="region" aria-label="Bảng so sánh laptop" hidden></div>
+  <p id="comparison-no-differences" class="muted" role="status" hidden>Không có điểm khác nhau trong các thông số đang hiển thị.</p>
   <div id="comparison-picker" class="panel comparison-picker" hidden>
     <label for="comparison-select">Thêm laptop vào so sánh</label>
     <select id="comparison-select"><option value="">Chọn laptop</option></select>

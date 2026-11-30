@@ -1,0 +1,13 @@
+---
+import { store } from '../lib/store';
+
+const { compact = false } = Astro.props;
+---
+<address class:list={['store-contact', { compact }]}>
+  <p>{store.address}</p>
+  <div class="store-actions">
+    <a href={store.phoneLink} class={compact ? undefined : 'button primary'}>{compact ? store.phone : 'Gọi ' + store.phone}</a>
+    <a href={store.zaloLink} class={compact ? undefined : 'button outline'} target="_blank" rel="noopener noreferrer">Nhắn Zalo</a>
+    <a href={store.directionsLink} class={compact ? undefined : 'button outline'} target="_blank" rel="noopener noreferrer">Chỉ đường</a>
+  </div>
+</address>

@@ -1,7 +1,8 @@
 ---
 import Layout from '../../components/Layout.astro';
+import StoreContact from '../../components/StoreContact.astro';
 import { products } from '../../lib/catalog';
-import { formatPrice, status } from '../../lib/product';
+import { formatPrice, formatScreenSize, formatWarranty, status } from '../../lib/product';
 import { imagePath, path } from '../../lib/paths';
 
 export function getStaticPaths() {
@@ -9,9 +10,11 @@ export function getStaticPaths() {
 }
 const { product } = Astro.props;
 const availability = status(product);
+const warranty = formatWarranty(product.warrantyMonths);
 const rows = [
   ['CPU', product.cpu], ['RAM', product.ramGb + ' GB'],
   ['Ổ cứng', product.storageGb + ' GB ' + product.storageType], ['Màn hình', product.screen],
+  ...(product.screenInches !== undefined ? [['Kích thước', formatScreenSize(product.screenInches)]] : []),
   ['Độ phân giải', product.resolution], ['GPU', product.gpu], ['Pin', product.batteryHours && product.batteryHours + ' giờ'],
   ['Khối lượng', product.weightKg && product.weightKg + ' kg'], ['Cổng kết nối', product.ports], ['Hệ điều hành', product.os],
 ];
@@ -44,8 +47,29 @@ const rows = [
         <p class="muted">{product.brand}</p>
         <h1>{product.name}</h1>
         <div class="detail-price"><p class="price">{formatPrice(product.price)}</p><span class={'badge ' + availability.key}>{availability.label}</span></div>
+        {product.modelCode && (
+          <div class="model-row">
+            <p>Mã máy <code>{product.modelCode}</code></p>
+            <button type="button" class="button ghost" data-copy-model={product.modelCode}>Sao chép mã máy</button>
+            <span class="copy-feedback muted" id="model-copy-status" role="status"></span>
+          </div>
+        )}
+        {(warranty || product.condition || product.batteryHealthPercent !== undefined || product.conditionNotes) && (
+          <div class="condition-summary">
+            <dl>
+              {warranty && <div><dt>Bảo hành</dt><dd>{warranty}</dd></div>}
+              {product.condition && <div><dt>Tình trạng máy</dt><dd>{product.condition}</dd></div>}
+              {product.batteryHealthPercent !== undefined && <div><dt>Tình trạng pin</dt><dd>{product.batteryHealthPercent}%</dd></div>}
+            </dl>
+            {product.conditionNotes && <p>{product.conditionNotes}</p>}
+          </div>
+        )}
+        <section class="detail-contact" aria-labelledby="detail-contact-title">
+          <h2 id="detail-contact-title">Liên hệ cửa hàng</h2>
+          <StoreContact />
+        </section>
         <dl class="details-list">
-          {rows.map(([label, value]) => <div><dt>{label}</dt><dd>{value || '—'}</dd></div>)}
+          {rows.map(([label, value]) => <div><dt>{label}</dt><dd>{value ?? '—'}</dd></div>)}
         </dl>
         <button type="button" class="button outline" data-compare={product.id} data-compare-label="+ Thêm vào so sánh" disabled>+ Thêm vào so sánh</button>
       </section>
