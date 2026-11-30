@@ -1,0 +1,133 @@
+---
+import { BRANDS, OPERATING_SYSTEMS, RAM, STORAGE_TYPES } from '../lib/product';
+
+const repo = process.env.GITHUB_REPOSITORY || '';
+const branch = process.env.CATALOG_BRANCH || 'main';
+const basics = [
+  { title: 'Tên laptop', name: 'name', required: true, maxlength: 200, type: 'text' },
+  { title: 'Hãng', name: 'brand', required: true, options: BRANDS },
+  { title: 'Giá (VNĐ)', name: 'price', required: true, type: 'number', min: 1, step: 1 },
+  { title: 'Tồn kho', name: 'stock', required: true, type: 'number', min: 0, step: 1 },
+];
+const specs = [
+  { title: 'CPU', name: 'cpu', required: true, type: 'text' },
+  { title: 'RAM (GB)', name: 'ramGb', required: true, options: RAM },
+  { title: 'Dung lượng ổ cứng (GB)', name: 'storageGb', required: true, type: 'number', min: 1, step: 1 },
+  { title: 'Loại ổ cứng', name: 'storageType', required: true, options: STORAGE_TYPES },
+  { title: 'Màn hình', name: 'screen', required: true, type: 'text' },
+  { title: 'Độ phân giải', name: 'resolution', type: 'text' },
+  { title: 'Card đồ họa', name: 'gpu', type: 'text' },
+  { title: 'Cổng kết nối', name: 'ports', type: 'text' },
+  { title: 'Hệ điều hành', name: 'os', options: OPERATING_SYSTEMS },
+  { title: 'Pin (giờ)', name: 'batteryHours', type: 'number', min: 0, step: 'any' },
+  { title: 'Khối lượng (kg)', name: 'weightKg', type: 'number', min: 0, step: 'any' },
+];
+const groups = [{ title: 'Thông tin chung và tồn kho', fields: basics }, { title: 'Thông số kỹ thuật', fields: specs }];
+---
+<section id="cms-pane" data-repo={repo} data-branch={branch} aria-labelledby="cms-title">
+  <div class="page-heading"><h1 id="cms-title">Quản trị sản phẩm</h1></div>
+  <section class="panel connection-panel" id="cms-connection" aria-labelledby="connection-title">
+    <h2 id="connection-title">Kết nối GitHub</h2>
+    <p class="muted">Nhập token GitHub có quyền ghi vào repo để cập nhật danh mục.</p>
+    {!repo && <p class="notice">CMS cần được build với biến <code>GITHUB_REPOSITORY</code> để xác định repo.</p>}
+    <form id="cms-connect-form">
+      <label for="cms-token">Fine-grained personal access token</label>
+      <input id="cms-token" type="password" required autocomplete="off" spellcheck="false" autocapitalize="off" disabled={!repo} />
+      <button class="button primary" type="submit" disabled={!repo}>Kết nối</button>
+    </form>
+    <p id="cms-auth-status" role="status" aria-live="polite"></p>
+    <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens" target="_blank" rel="noopener noreferrer">Cách tạo token GitHub</a>
+  </section>
+
+  <div id="cms-workspace" hidden>
+    <div class="cms-session">
+      <span id="cms-account"></span>
+      <button type="button" class="button ghost" id="cms-disconnect">Ngắt kết nối</button>
+    </div>
+    <section class="panel cms-list" aria-labelledby="cms-list-title">
+      <div class="section-head">
+        <h2 id="cms-list-title">Danh sách laptop</h2>
+        <button type="button" class="button primary" id="cms-add">+ Thêm laptop</button>
+      </div>
+      <label class="sr-only" for="cms-search">Tìm laptop trong danh mục quản trị</label>
+      <input type="search" id="cms-search" placeholder="Tìm laptop..." />
+      <div id="cms-products"></div>
+    </section>
+
+    <section class="panel" id="cms-editor" hidden aria-labelledby="editor-title">
+      <h2 id="editor-title">Thêm laptop</h2>
+      <form id="cms-product-form" novalidate>
+        {groups.map(({ title, fields }, index) => (
+          <fieldset class="editor-group">
+            <legend>{title}</legend>
+            <div class="form-grid">
+              {fields.map((field) => (
+                <div class="form-field">
+                  <label for={'edit-' + field.name}>{field.title}{'required' in field && field.required && ' *'}</label>
+                  {'options' in field && field.options ? (
+                    <select id={'edit-' + field.name} name={field.name} required={'required' in field && field.required} aria-describedby={'error-' + field.name}>
+                      <option value="">Chọn {field.title.toLowerCase()}</option>
+                      {field.options.map((option) => <option value={option}>{option}</option>)}
+                    </select>
+                  ) : (
+                    <input id={'edit-' + field.name} name={field.name} type={field.type}
+                      required={'required' in field && field.required}
+                      maxlength={'maxlength' in field ? field.maxlength : undefined}
+                      min={'min' in field ? field.min : undefined}
+                      step={'step' in field ? field.step : undefined} aria-describedby={'error-' + field.name} />
+                  )}
+                  <small class="field-error" id={'error-' + field.name}></small>
+                </div>
+              ))}
+              {index === 0 && (
+                <div class="form-field stop-field">
+                  <label><input type="checkbox" name="discontinued" /> Ngừng kinh doanh</label>
+                  <p class="muted" id="editor-inventory"></p>
+                </div>
+              )}
+            </div>
+          </fieldset>
+        ))}
+        <fieldset class="editor-group">
+          <legend>Ảnh sản phẩm</legend>
+          <div class="drop-area" id="cms-drop">
+            <label for="cms-upload">Chọn ảnh hoặc kéo thả vào đây</label>
+            <input type="file" id="cms-upload" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple aria-describedby="upload-note error-images" />
+            <small id="upload-note">Tối đa 5 ảnh JPG, PNG hoặc WebP. Mỗi ảnh tối đa 5 MB. Ảnh đầu tiên là ảnh đại diện.</small>
+          </div>
+          <small class="field-error" id="error-images" role="status"></small>
+          <ol id="cms-images" class="image-list"></ol>
+        </fieldset>
+        <div class="form-field">
+          <label for="edit-description">Mô tả sản phẩm</label>
+          <textarea id="edit-description" name="description" rows="5" maxlength="2000" aria-describedby="error-description"></textarea>
+          <small class="field-error" id="error-description"></small>
+        </div>
+        <p id="cms-editor-status" role="status"></p>
+        <div class="form-actions">
+          <button type="button" class="button ghost" id="cms-cancel">Hủy</button>
+          <button type="submit" class="button primary" id="cms-save">Lưu và xuất bản</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="updates-title">
+      <div class="section-head">
+        <h2 id="updates-title">Cập nhật xuất bản</h2>
+        <button type="button" id="cms-refresh" class="button outline">Làm mới</button>
+      </div>
+      <p id="cms-workspace-status" role="status" aria-live="polite"></p>
+      <ul id="cms-updates" class="updates"></ul>
+    </section>
+  </div>
+  <dialog id="cms-delete" class="delete-dialog">
+    <form method="dialog">
+      <h2>Xóa laptop</h2>
+      <p id="cms-delete-text"></p>
+      <div class="form-actions">
+        <button class="button ghost" value="cancel" autofocus>Hủy</button>
+        <button class="button danger" value="delete">Xóa và xuất bản</button>
+      </div>
+    </form>
+  </dialog>
+</section>

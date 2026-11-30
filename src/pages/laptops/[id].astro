@@ -1,0 +1,55 @@
+---
+import Layout from '../../components/Layout.astro';
+import { products } from '../../lib/catalog';
+import { formatPrice, status } from '../../lib/product';
+import { imagePath, path } from '../../lib/paths';
+
+export function getStaticPaths() {
+  return products.map((product) => ({ params: { id: product.id }, props: { product } }));
+}
+const { product } = Astro.props;
+const availability = status(product);
+const rows = [
+  ['CPU', product.cpu], ['RAM', product.ramGb + ' GB'],
+  ['Ổ cứng', product.storageGb + ' GB ' + product.storageType], ['Màn hình', product.screen],
+  ['Độ phân giải', product.resolution], ['GPU', product.gpu], ['Pin', product.batteryHours && product.batteryHours + ' giờ'],
+  ['Khối lượng', product.weightKg && product.weightKg + ' kg'], ['Cổng kết nối', product.ports], ['Hệ điều hành', product.os],
+];
+---
+<Layout title={product.name} description={product.description || 'Thông số và giá của ' + product.name + '.'}>
+  <nav class="breadcrumbs" aria-label="Đường dẫn">
+    <a href={path()}>Trang chủ</a><span aria-hidden="true">/</span>
+    <a href={path() + '?brand=' + encodeURIComponent(product.brand)}>{product.brand}</a><span aria-hidden="true">/</span>
+    <span>{product.name}</span>
+  </nav>
+  <article>
+    <div class="product-layout">
+      <section aria-label="Ảnh sản phẩm" class="gallery">
+        <div class="product-media gallery-main">
+          {product.images[0] ? (
+            <img id="gallery-image" src={imagePath(product.images[0])} alt={product.name} />
+          ) : <div class="placeholder" role="img" aria-label="Chưa có ảnh sản phẩm"><span class="laptop-shape" aria-hidden="true"></span></div>}
+        </div>
+        {product.images.length > 1 && (
+          <div class="thumbnails">
+            {product.images.map((image, index) => (
+              <button class="thumbnail" type="button" data-image={imagePath(image)} aria-label={'Xem ảnh ' + (index + 1)} aria-pressed={index === 0 ? 'true' : 'false'}>
+                <img src={imagePath(image)} alt="" loading="lazy" />
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+      <section class="panel detail-info">
+        <p class="muted">{product.brand}</p>
+        <h1>{product.name}</h1>
+        <div class="detail-price"><p class="price">{formatPrice(product.price)}</p><span class={'badge ' + availability.key}>{availability.label}</span></div>
+        <dl class="details-list">
+          {rows.map(([label, value]) => <div><dt>{label}</dt><dd>{value || '—'}</dd></div>)}
+        </dl>
+        <button type="button" class="button outline" data-compare={product.id} data-compare-label="+ Thêm vào so sánh" disabled>+ Thêm vào so sánh</button>
+      </section>
+    </div>
+    {product.description && <section class="panel description"><h2>Mô tả sản phẩm</h2><p>{product.description}</p></section>}
+  </article>
+</Layout>

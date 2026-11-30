@@ -1,0 +1,89 @@
+---
+import Layout from '../components/Layout.astro';
+import { BRANDS, OPERATING_SYSTEMS, RAM, STATUSES, STORAGE_TYPES } from '../lib/product';
+
+const filters = [
+  { key: 'brand', title: 'Hãng', values: BRANDS },
+  { key: 'ramGb', title: 'RAM', values: RAM },
+  { key: 'storageType', title: 'Loại ổ cứng', values: STORAGE_TYPES },
+  { key: 'os', title: 'Hệ điều hành', values: OPERATING_SYSTEMS },
+  { key: 'availability', title: 'Trạng thái', values: STATUSES },
+];
+---
+<Layout title="Danh mục laptop" home>
+  <section id="catalog-pane" aria-labelledby="catalog-title">
+    <div class="page-heading catalog-heading">
+      <h1 id="catalog-title">Danh mục laptop</h1>
+      <p class="muted">Tìm theo cấu hình, khoảng giá và so sánh tối đa 3 laptop.</p>
+    </div>
+    <div class="catalog-layout">
+      <div id="filter-anchor">
+        <aside class="filters panel" id="filters" aria-labelledby="filter-title">
+          <div class="section-head">
+            <h2 id="filter-title">Bộ lọc</h2>
+            <button class="button ghost filter-close" type="button" data-close-filters>Đóng</button>
+          </div>
+          <button type="button" class="reset-filter" data-reset-filters>Xóa tất cả bộ lọc</button>
+          <form id="filter-form">
+            {filters.map(({ key, title, values }) => (
+              <fieldset class="filter-group">
+                <legend>{title}</legend>
+                {values.map((value) => (
+                  <label><input type="checkbox" name={key} value={value} />{value}{key === 'ramGb' && ' GB'}</label>
+                ))}
+              </fieldset>
+            ))}
+            <fieldset class="filter-group price-filter">
+              <legend>Khoảng giá</legend>
+              <label for="price-slider">Giá tối đa</label>
+              <input id="price-slider" type="range" min="0" max="100000000" value="100000000" step="1" />
+              <div class="price-inputs">
+                <label>Từ (₫)<input id="price-min" type="number" min="0" value="0" step="1" /></label>
+                <label>Đến (₫)<input id="price-max" type="number" min="0" value="100000000" step="1" /></label>
+              </div>
+            </fieldset>
+            <button type="button" class="button primary filter-close" data-close-filters>Áp dụng</button>
+          </form>
+        </aside>
+      </div>
+      <dialog id="filter-drawer" class="filter-drawer" aria-labelledby="filter-title"></dialog>
+      <section aria-label="Kết quả tìm kiếm" class="results">
+        <div class="quick-filters" aria-label="Bộ lọc nhanh">
+          <label><span class="sr-only">Lọc nhanh theo hãng</span><select id="quick-brand">
+            <option value="">Tất cả hãng</option><option value="multiple" disabled>Nhiều hãng</option>
+            {BRANDS.map((brand) => <option value={brand}>{brand}</option>)}
+          </select></label>
+          <label><span class="sr-only">Lọc nhanh theo giá tối đa</span><select id="quick-price">
+            <option value="">Mọi mức giá</option><option value="custom" disabled>Khoảng giá tùy chọn</option>
+            <option value="15000000">Đến 15 triệu</option><option value="30000000">Đến 30 triệu</option><option value="50000000">Đến 50 triệu</option>
+          </select></label>
+          <label><span class="sr-only">Lọc nhanh theo RAM</span><select id="quick-ram">
+            <option value="">Mọi mức RAM</option><option value="multiple" disabled>Nhiều mức RAM</option>
+            {RAM.map((ram) => <option value={ram}>{ram} GB</option>)}
+          </select></label>
+        </div>
+        <div class="results-bar">
+          <button class="button outline" type="button" id="show-filters" aria-haspopup="dialog">Lọc</button>
+          <p id="result-count" role="status" aria-live="polite"></p>
+          <label class="sort-label">Sắp xếp
+            <select id="catalog-sort">
+              <option value="latest">Mới nhất</option>
+              <option value="price-up">Giá tăng dần</option>
+              <option value="price-down">Giá giảm dần</option>
+              <option value="name">Tên A → Z</option>
+            </select>
+          </label>
+        </div>
+        <div id="catalog-grid" class="catalog-grid" aria-busy="true">
+          {Array.from({ length: 4 }, () => <div class="skeleton" aria-hidden="true"></div>)}
+        </div>
+        <p id="catalog-feedback" class="panel feedback" role="status" hidden></p>
+        <button type="button" class="button outline" id="retry-catalog" hidden>Thử lại</button>
+        <nav id="catalog-pagination" class="pagination" aria-label="Phân trang danh mục"></nav>
+      </section>
+    </div>
+  </section>
+</Layout>
+<script>
+  import '../client/catalog-ui';
+</script>

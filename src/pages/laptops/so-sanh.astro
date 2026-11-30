@@ -1,0 +1,21 @@
+---
+import Layout from '../../components/Layout.astro';
+import { path } from '../../lib/paths';
+---
+<Layout title="So sánh laptop">
+  <div class="page-heading section-head">
+    <h1>So sánh laptop</h1>
+    <button type="button" class="button ghost" id="clear-comparison" hidden>Xóa tất cả</button>
+  </div>
+  <p id="comparison-note" class="muted" role="status">Đang tải dữ liệu so sánh…</p>
+  <div id="comparison-table" class="comparison-table" tabindex="0" role="region" aria-label="Bảng so sánh laptop" hidden></div>
+  <div id="comparison-picker" class="panel comparison-picker" hidden>
+    <label for="comparison-select">Thêm laptop vào so sánh</label>
+    <select id="comparison-select"><option value="">Chọn laptop</option></select>
+    <button class="button outline" id="comparison-add" type="button" disabled>Thêm</button>
+  </div>
+  <a href={path()} class="button ghost">Về danh mục</a>
+</Layout>
+<script>
+  import '../../client/compare-page';
+</script>

@@ -1,0 +1,54 @@
+---
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import { path } from '../lib/paths';
+
+const { title, description = 'Xem, tìm kiếm và so sánh laptop tại Laptop Trần Lê.', home = false, admin = false } = Astro.props;
+const canonical = !admin && Astro.site && new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#2563EB" />
+    {admin && <meta name="robots" content="noindex, nofollow" />}
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'self'; object-src 'none'" />}
+    <title>{title} | Laptop Trần Lê</title>
+    {canonical && <link rel="canonical" href={canonical} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#noi-dung">Đến nội dung chính</a>
+    <header class="site-header">
+      <div class="wrap header-row">
+        <a class="brand" href={path()} aria-label="Laptop Trần Lê, trang chủ">
+          <span class="brand-mark" aria-hidden="true"><i></i></span><span>Laptop Trần Lê</span>
+        </a>
+        <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Mở điều hướng">☰</button>
+        <nav id="site-nav" aria-label="Điều hướng chính">
+          <a href={path()} aria-current={home ? 'page' : undefined}>{admin ? 'Về trang chủ' : 'Trang chủ'}</a>
+        </nav>
+        {home && (
+          <div class="header-search">
+            <label class="sr-only" for="catalog-search">Tìm theo tên laptop</label>
+            <span class="search-icon" aria-hidden="true"></span>
+            <input type="search" id="catalog-search" placeholder="Tìm kiếm laptop..." autocomplete="off" />
+          </div>
+        )}
+      </div>
+    </header>
+    <main id="noi-dung" class="wrap main" tabindex="-1"><slot /></main>
+    <footer class="site-footer"><div class="wrap"><a href={path()}>Laptop Trần Lê</a></div></footer>
+    {!admin && <aside class="compare-bar" id="compare-bar" aria-label="Danh sách so sánh" hidden>
+      <div class="wrap compare-bar-inner">
+        <strong id="compare-count"></strong>
+        <div id="compare-chips" class="compare-chips"></div>
+        <button type="button" class="button primary" id="compare-go" disabled>So sánh ngay</button>
+      </div>
+    </aside>}
+    <script>
+      import '../client/shell';
+    </script>
+  </body>
+</html>
