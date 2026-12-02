@@ -1,7 +1,7 @@
 # 🖥️ Đặc Tả Đầy Đủ — Web Laptop Trần Lê
 
 > **Domain**: laptoptranle.vn  
-> **Phiên bản tài liệu**: 1.8\
+> **Phiên bản tài liệu**: 2.1\
 > **Ngày**: 02/12/2026\
 > **Trạng thái**: Chờ duyệt ✍️
 
@@ -144,8 +144,7 @@ flowchart TD
 ```
 ┌─────────────────────────────────────────────────────┐
 │                      HEADER                         │
-│  🖥️ Laptop Trần Lê      [Trang chủ]                 │
-│                   [🔍 Tìm kiếm laptop...]           │
+│ Laptop Trần Lê   [Tìm laptop…]   [Gọi] [Zalo]        │
 ├─────────────────────────────────────────────────────┤
 │ [Giá ▾] [Hãng ▾] [RAM ▾] [GPU ▾] [SSD ▾] [Màn hình ▾]│
 │ [Ổ cứng ▾] [Hệ điều hành ▾] …       [Sắp xếp ▾]    │
@@ -165,18 +164,15 @@ flowchart TD
 ### 4.2 Header Component
 
 ```
-┌─────────────────────────────────────────────────────┐
-│ [🖥️ Logo]  Laptop Trần Lê    [🔍──────────────────] │
-│                              Tìm kiếm laptop...     │
-└─────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────┐
+│ Laptop Trần Lê     [Tìm theo tên hoặc mã máy…]    Gọi cửa hàng [Zalo] │
+└─────────────────────────────────────────────────────────────────────┘
 ```
 
-**Chi tiết:**
-- Logo: Icon laptop + text "Laptop Trần Lê" màu trắng trên nền xanh chủ đạo
-- Thanh tìm kiếm: Chiếm 40% chiều rộng header, placeholder "Tìm kiếm laptop..."
-- Nền header: Màu xanh chủ đạo `#2563EB`
-- Dính đầu trang (sticky top) khi scroll
-- Height header: `64px` desktop / `56px` mobile
+- Logo dùng biểu tượng laptop màu xanh và chữ “Laptop Trần Lê”. Bấm logo để về trang chủ.
+- Trang danh mục đặt ô tìm kiếm ở giữa đầu trang trên máy tính. Trên màn hình từ 960 px trở xuống, ô tìm kiếm chiếm trọn hàng dưới.
+- “Gọi cửa hàng” và “Tư vấn Zalo” dùng số liên hệ ở mục 4.4 trên các trang công khai. Trên điện thoại dưới 640 px, đầu trang ưu tiên nút Zalo và chân trang có số gọi điện.
+- Đầu trang dùng nền trắng, viền dưới mảnh và nằm cố định phía trên khi cuộn. Hàng chính cao tối thiểu 64 px trên máy tính và 56 px trên điện thoại.
 
 ---
 
@@ -200,7 +196,7 @@ flowchart TD
 │ MH:   15.3 inch          │
 │                          │
 │ 32.990.000 ₫             │  ← Giá: đậm, đỏ, to
-│                          │
+│ Mới · Bảo hành 12 tháng  │
 │ [+ So sánh] [Xem chi tiết▶]│  ← 2 nút
 └──────────────────────────┘
 ```
@@ -210,6 +206,7 @@ flowchart TD
 - Shadow: `shadow-md hover:shadow-xl`
 - Hover effect: nâng lên `translateY(-4px)` + shadow lớn hơn
 - Transition: `0.2s ease`
+- Dưới giá, hiển thị tình trạng máy và bảo hành từ CMS khi có dữ liệu. Giá trị bảo hành 0 tháng hiển thị “Không bảo hành”.
 - Nút "Xem chi tiết": full width, nền xanh `#2563EB`, chữ trắng
 - Nút "+ So sánh": outline, border xanh, chữ xanh → khi đã chọn: nền xanh nhạt
 
@@ -219,6 +216,8 @@ flowchart TD
 
 - Hiển thị mã model và nút **Sao chép mã máy** khi sản phẩm có mã. Đặt thông tin bảo hành, tình trạng máy, tình trạng pin đã kiểm tra và ghi chú ngoại hình ngay dưới giá và trạng thái hàng khi có dữ liệu.
 - Trang chi tiết đặt khối **Liên hệ cửa hàng** gần thông tin sản phẩm. Footer công khai cũng có địa chỉ **123 Trường Chinh, TP. Huế** và số điện thoại/Zalo **0909 903 678**. Các liên kết mở gọi điện, Zalo hoặc chỉ đường trên Google Maps.
+- Nút **Hỏi còn hàng qua Zalo** mở kênh liên hệ. Nút **Sao chép thông tin máy** chuẩn bị tin nhắn có tên, mã máy nếu có và liên kết chi tiết. Khách dán nội dung vào Zalo rồi gửi. Khi trình duyệt chặn sao chép, trang mở ô văn bản để khách tự sao chép.
+- Giờ mở cửa và chính sách bảo hành, đổi trả dùng chung cấu hình trong `src/lib/store.ts`. Khi có thông tin đã xác nhận, hiển thị giờ bên dưới địa chỉ và nội dung hoặc liên kết chính sách trong khối liên hệ sản phẩm và chân trang.
 - Giữ ảnh và phần thông tin xếp dọc trên mobile. Các nút liên hệ tự xuống dòng khi thiếu chiều ngang.
 - Hiển thị ảnh chính và toàn bộ ảnh thu nhỏ khi có nhiều ảnh. Khách chuyển qua lại bằng nút **Ảnh trước**, **Ảnh tiếp**, phím mũi tên hoặc thao tác vuốt ngang trên màn hình cảm ứng.
 - Bấm ảnh chính để mở bộ xem ảnh. Nút **Phóng to 2×** cho phép cuộn hoặc kéo để xem chi tiết. Bộ xem có nút chuyển ảnh và hỗ trợ vuốt ngang ở mức xem vừa khung. Khi chuyển ảnh, ảnh mới hiển thị vừa khung. Bấm **Đóng** hoặc phím Esc để quay lại trang chi tiết.
@@ -304,6 +303,13 @@ flowchart TD
 
 ---
 
+### 4.7 Chân trang công khai
+
+- Nền xanh navy, bố cục ba cột từ 768 px gồm nhận diện Laptop Trần Lê, địa chỉ kèm giờ mở cửa và chỉ đường, liên hệ qua Zalo và điện thoại. Dưới 768 px, các nhóm xếp dọc và hai nút liên hệ nằm cạnh nhau khi đủ chỗ.
+- Mục bảo hành và đổi trả nằm dưới đường phân cách. Nội dung văn bản mở trong hộp thoại có thể đóng bằng nút **Đóng**, phím Esc hoặc bấm ra ngoài. Các chính sách có liên kết riêng dẫn thẳng đến trang được cấu hình.
+
+---
+
 ## 5. Design System — Style Guide
 
 ### 5.1 Bảng Màu (Color Palette)
@@ -375,7 +381,6 @@ BORDER RADIUS
 
 SHADOW
 ├── Card:      shadow-md  (hover: shadow-xl)
-├── Header:    shadow-sm
 ├── Dropdown:  shadow-lg
 └── Modal:     shadow-2xl
 
@@ -417,10 +422,11 @@ Large:    ≥ 1281px → 4 cột card, thanh lọc ngang
 | Large ≥ 1281px | Thanh lọc ngang như desktop | 4 cột |
 
 #### Header
-| Màn hình | Logo | Search | Nav |
+| Chiều rộng | Logo | Tìm kiếm trên trang danh mục | Liên hệ |
 |---|---|---|---|
-| Mobile | Icon nhỏ + Text | Full width (hàng 2) | Hamburger menu |
-| Desktop | Logo + Text | 40% width | Inline |
+| Dưới 640 px | Trái | Trọn hàng dưới | Tư vấn Zalo |
+| 640–960 px | Trái | Trọn hàng dưới | Gọi cửa hàng, Tư vấn Zalo |
+| Từ 961 px | Trái | Ở giữa, rộng tối đa 672 px | Gọi cửa hàng, Tư vấn Zalo |
 
 #### Card Laptop
 | Màn hình | Số cột | Ảnh height | Font giá |
@@ -446,12 +452,11 @@ Large:    ≥ 1281px → 4 cột card, thanh lọc ngang
 
 ### 6.3 Mobile Navigation
 
-**Mobile Header:**
+**Đầu trang trên điện thoại**
 ```
 ┌────────────────────────────────┐
-│ ☰   🖥️ Laptop Trần Lê    🔍  │  ← 56px height
-└────────────────────────────────┘
-│         [🔍 Tìm kiếm...]      │  ← Search full width hàng 2
+│ Laptop Trần Lê [Tư vấn Zalo]   │
+│ [Tìm theo tên hoặc mã máy…]    │
 └────────────────────────────────┘
 ```
 

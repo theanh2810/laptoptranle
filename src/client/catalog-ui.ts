@@ -1,5 +1,5 @@
 import { detailPath } from '../lib/paths';
-import { BRANDS, PRICE_RANGES, formatPrice, formatScreenSize, matchesProductSearch, normalizeSearch, status, type Laptop, type PriceRange } from '../lib/product';
+import { BRANDS, PRICE_RANGES, formatPrice, formatScreenSize, formatWarranty, matchesProductSearch, normalizeSearch, status, type Laptop, type PriceRange } from '../lib/product';
 import { badge, button, byId, element, link, productImage } from './dom';
 import { loadCatalog, syncCompareButtons } from './comparison';
 
@@ -70,7 +70,11 @@ function card(product: Laptop) {
   const compare = button('+ So sánh');
   compare.dataset.compare = product.id;
   actions.append(compare, link('Xem chi tiết', detailPath(product.id), 'button primary'));
-  body.append(element('p', product.brand, 'product-brand'), title, specs, element('p', formatPrice(product.price), 'price'), actions);
+  const warranty = formatWarranty(product.warrantyMonths);
+  const condition = [product.condition, product.warrantyMonths ? 'Bảo hành ' + warranty : warranty].filter(Boolean).join(' · ');
+  body.append(element('p', product.brand, 'product-brand'), title, specs, element('p', formatPrice(product.price), 'price'));
+  if (condition) body.append(element('p', condition, 'card-condition'));
+  body.append(actions);
   node.append(media, body);
   return node;
 }

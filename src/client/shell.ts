@@ -2,26 +2,24 @@ import { comparePath } from '../lib/paths';
 import { button, byId } from './dom';
 import { changeComparison, loadCatalog, selectedProducts, subscribeComparison, syncCompareButtons } from './comparison';
 
-const menu = document.querySelector<HTMLButtonElement>('.menu-toggle')!;
-const nav = byId('site-nav');
-menu.addEventListener('click', () => {
-  const open = menu.getAttribute('aria-expanded') === 'true';
-  menu.setAttribute('aria-expanded', String(!open));
-  menu.setAttribute('aria-label', open ? 'Mở điều hướng' : 'Đóng điều hướng');
-  nav.classList.toggle('open', !open);
-});
-nav.addEventListener('click', () => {
-  nav.classList.remove('open');
-  menu.setAttribute('aria-expanded', 'false');
-  menu.setAttribute('aria-label', 'Mở điều hướng');
-});
-
 document.querySelector('.skip-link')?.addEventListener('click', (event) => {
   event.preventDefault();
   const main = byId('noi-dung');
   main.focus();
   main.scrollIntoView();
 });
+
+for (const trigger of document.querySelectorAll<HTMLButtonElement>('[data-policy-dialog]')) {
+  const dialog = document.getElementById(trigger.dataset.policyDialog ?? '');
+  if (!(dialog instanceof HTMLDialogElement)) continue;
+  trigger.hidden = false;
+  trigger.addEventListener('click', () => dialog.showModal());
+  dialog.addEventListener('click', (event) => {
+    if (event.target !== dialog) return;
+    const { left, right, top, bottom } = dialog.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dialog.close();
+  });
+}
 
 const bar = document.getElementById('compare-bar');
 if (bar) {
@@ -63,3 +61,33 @@ copyModel?.addEventListener('click', async () => {
     feedback.textContent = 'Hãy chọn và sao chép mã ' + model + '.';
   }
 });
+
+const copyInquiry = document.querySelector<HTMLButtonElement>('[data-copy-inquiry]');
+if (copyInquiry) {
+  const fallback = byId('inquiry-copy-fallback');
+  const field = byId<HTMLTextAreaElement>('inquiry-copy-text');
+  const feedback = byId('inquiry-copy-status');
+  const productUrl = new URL(location.href);
+  productUrl.search = '';
+  productUrl.hash = '';
+  const { copyInquiry: productName, inquiryModel } = copyInquiry.dataset;
+  field.value = [
+    `Chào Laptop Trần Lê, cửa hàng còn máy ${productName} không?`,
+    inquiryModel && `Mã máy ${inquiryModel}`,
+    productUrl.href,
+  ].filter(Boolean).join('\n');
+  copyInquiry.hidden = false;
+  copyInquiry.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(field.value);
+      fallback.hidden = true;
+      feedback.textContent = 'Đã sao chép nội dung. Bạn có thể dán vào Zalo.';
+    } catch {
+      fallback.hidden = false;
+      feedback.textContent = 'Hãy sao chép nội dung trong ô bên dưới.';
+      field.focus();
+      field.select();
+      field.scrollTop = 0;
+    }
+  });
+}

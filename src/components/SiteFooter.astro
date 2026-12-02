@@ -1,0 +1,55 @@
+---
+import { path } from '../lib/paths';
+import { store, storePolicies } from '../lib/store';
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <a class="brand" href={path()} aria-label="Laptop Trần Lê, trang chủ">
+          <span class="brand-mark" aria-hidden="true"><i></i></span><span>Laptop Trần Lê</span>
+        </a>
+        <p>Cửa hàng laptop tại Huế</p>
+      </div>
+      <section class="footer-visit" aria-labelledby="footer-visit-title">
+        <h2 id="footer-visit-title">Ghé cửa hàng</h2>
+        <address class="footer-address">
+          <p>{store.address}</p>
+          {store.openingHours && <p><strong>Giờ mở cửa</strong> {store.openingHours}</p>}
+        </address>
+        <a href={store.directionsLink} target="_blank" rel="noopener noreferrer">Chỉ đường <span aria-hidden="true">↗</span></a>
+      </section>
+      <section class="footer-contact" aria-labelledby="footer-contact-title">
+        <h2 id="footer-contact-title">Liên hệ</h2>
+        <div class="footer-actions">
+          <a class="button primary" href={store.zaloLink} target="_blank" rel="noopener noreferrer">Nhắn Zalo</a>
+          <a class="footer-call" href={store.phoneLink} aria-label={`Gọi ${store.phone}`}><span class="footer-call-label">Gọi </span>{store.phone}</a>
+        </div>
+      </section>
+    </div>
+    {storePolicies.some(({ policy }) => policy) && (
+      <nav class="footer-policies" aria-label="Chính sách cửa hàng">
+        {storePolicies.map(({ id, label, policy }) => policy && (
+          'url' in policy ? <a href={policy.url}>{label}</a> : (
+            <>
+              <button type="button" data-policy-dialog={id} aria-haspopup="dialog" aria-controls={id} hidden>{label}</button>
+              <noscript><details><summary>{label}</summary><p>{policy.text}</p></details></noscript>
+            </>
+          )
+        ))}
+      </nav>
+    )}
+  </div>
+</footer>
+{storePolicies.map(({ id, label, policy }) => policy && 'text' in policy && (
+  <dialog class="policy-dialog" id={id} aria-labelledby={`${id}-title`}>
+    <div class="policy-dialog-header">
+      <h2 id={`${id}-title`}>{label}</h2>
+      <form method="dialog"><button type="submit" class="button ghost" autofocus>Đóng</button></form>
+    </div>
+    <div class="policy-dialog-content" tabindex="0">
+      {policy.text.split('\n\n').map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+  </dialog>
+))}
+
