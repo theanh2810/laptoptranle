@@ -1,8 +1,8 @@
 # 🖥️ Đặc Tả Đầy Đủ — Web Laptop Trần Lê
 
 > **Domain**: laptoptranle.vn  
-> **Phiên bản tài liệu**: 1.4\
-> **Ngày**: 30/11/2026  
+> **Phiên bản tài liệu**: 1.8\
+> **Ngày**: 02/12/2026\
 > **Trạng thái**: Chờ duyệt ✍️
 
 ---
@@ -146,29 +146,16 @@ flowchart TD
 │                      HEADER                         │
 │  🖥️ Laptop Trần Lê      [Trang chủ]                 │
 │                   [🔍 Tìm kiếm laptop...]           │
-├──────────┬──────────────────────────────────────────┤
-│          │  Bộ lọc nhanh: [Tất cả▼] [Giá▼] [RAM▼] │
-│  FILTER  ├──────────────────────────────────────────┤
-│ SIDEBAR  │  Hiển thị 12/35 kết quả   Sắp xếp: [▼] │
-│          │                                          │
-│ □ Hãng   │  ┌────────┐ ┌────────┐ ┌────────┐       │
-│ □ Apple  │  │ CARD 1 │ │ CARD 2 │ │ CARD 3 │       │
-│ □ Dell   │  └────────┘ └────────┘ └────────┘       │
-│ □ Lenovo │  ┌────────┐ ┌────────┐ ┌────────┐       │
-│ □ HP     │  │ CARD 4 │ │ CARD 5 │ │ CARD 6 │       │
-│ □ Asus   │  └────────┘ └────────┘ └────────┘       │
-│ □ Acer   │                                          │
-│ □ MSI    │       ← 1  2  3  →   (phân trang)        │
-│          │                                          │
-│ ── Giá ──│                                          │
-│ 0 ──○─── │                                          │
-│ 100 triệu│                                          │
-│          │                                          │
-│ ── RAM ──│                                          │
-│ □ 8GB    │                                          │
-│ □ 16GB   │                                          │
-│ □ 32GB   │                                          │
-└──────────┴──────────────────────────────────────────┘
+├─────────────────────────────────────────────────────┤
+│ [Giá ▾] [Hãng ▾] [RAM ▾] [GPU ▾] [SSD ▾] [Màn hình ▾]│
+│ [Ổ cứng ▾] [Hệ điều hành ▾] …       [Sắp xếp ▾]    │
+│ Hiển thị 12 / 35 laptop                             │
+│ [10–15 triệu ×] [Dell ×] [Xóa tất cả]                │
+│       ┌────────┐ ┌────────┐ ┌────────┐             │
+│       │ CARD 1 │ │ CARD 2 │ │ CARD 3 │             │
+│       └────────┘ └────────┘ └────────┘             │
+│                      ← 1  2  3  →                  │
+├─────────────────────────────────────────────────────┤
 │              FOOTER                                  │
 └─────────────────────────────────────────────────────┘
 ```
@@ -233,6 +220,8 @@ flowchart TD
 - Hiển thị mã model và nút **Sao chép mã máy** khi sản phẩm có mã. Đặt thông tin bảo hành, tình trạng máy, tình trạng pin đã kiểm tra và ghi chú ngoại hình ngay dưới giá và trạng thái hàng khi có dữ liệu.
 - Trang chi tiết đặt khối **Liên hệ cửa hàng** gần thông tin sản phẩm. Footer công khai cũng có địa chỉ **123 Trường Chinh, TP. Huế** và số điện thoại/Zalo **0909 903 678**. Các liên kết mở gọi điện, Zalo hoặc chỉ đường trên Google Maps.
 - Giữ ảnh và phần thông tin xếp dọc trên mobile. Các nút liên hệ tự xuống dòng khi thiếu chiều ngang.
+- Hiển thị ảnh chính và toàn bộ ảnh thu nhỏ khi có nhiều ảnh. Khách chuyển qua lại bằng nút **Ảnh trước**, **Ảnh tiếp**, phím mũi tên hoặc thao tác vuốt ngang trên màn hình cảm ứng.
+- Bấm ảnh chính để mở bộ xem ảnh. Nút **Phóng to 2×** cho phép cuộn hoặc kéo để xem chi tiết. Bộ xem có nút chuyển ảnh và hỗ trợ vuốt ngang ở mức xem vừa khung. Khi chuyển ảnh, ảnh mới hiển thị vừa khung. Bấm **Đóng** hoặc phím Esc để quay lại trang chi tiết.
 
 ```
 ┌─────────────────────────────────────────────────────┐
@@ -411,21 +400,21 @@ BORDER
 ### 6.1 Breakpoints
 
 ```
-Mobile:   < 640px   (sm)  → 1 cột card, sidebar ẩn thành drawer
-Tablet:   640-1024px (md) → 2 cột card, sidebar thu gọn
-Desktop: > 1024px   (lg)  → 3-4 cột card, sidebar hiển thị đầy đủ
-Large:   > 1280px   (xl)  → 4 cột card
+Mobile:   < 640px    → 1 cột card, bộ lọc mở từ đáy
+Tablet:   640–1024px → 2 cột card, bộ lọc mở từ đáy
+Desktop:  1025–1280px → 3 cột card, thanh lọc ngang
+Large:    ≥ 1281px → 4 cột card, thanh lọc ngang
 ```
 
 ### 6.2 Layout Thay Đổi Theo Màn Hình
 
 #### Trang Chủ
-| Màn hình | Filter | Grid Card | Sidebar |
-|---|---|---|---|
-| Mobile < 640px | Top bar dropdown | 1 cột | Ẩn, mở qua nút "Lọc" |
-| Tablet 640-1024px | Top bar | 2 cột | Ẩn hoặc collapsible |
-| Desktop > 1024px | Sidebar trái | 3 cột | Luôn hiển thị |
-| Large > 1280px | Sidebar trái | 4 cột | Luôn hiển thị |
+| Màn hình | Bộ lọc | Lưới sản phẩm |
+|---|---|---|
+| Mobile < 640px | Nút “Bộ lọc” mở bảng từ đáy, bên cạnh “Sắp xếp” | 1 cột |
+| Tablet 640–1024px | Cùng cách mở như mobile | 2 cột |
+| Desktop 1025–1280px | Các nhóm hiện trên thanh ngang và xuống dòng khi thiếu chỗ. Bấm tên nhóm để mở tại chỗ | 3 cột |
+| Large ≥ 1281px | Thanh lọc ngang như desktop | 4 cột |
 
 #### Header
 | Màn hình | Logo | Search | Nav |
@@ -466,22 +455,18 @@ Large:   > 1280px   (xl)  → 4 cột card
 └────────────────────────────────┘
 ```
 
-**Mobile Filter (Drawer từ trái):**
+**Bộ lọc mở từ đáy màn hình**
 ```
-┌──────────────────┬────────────────────┐
-│  Bộ lọc    [✕]   │                    │
-├──────────────────┤   (nền mờ 50%)     │
-│  Hãng            │                    │
-│  □ Apple         │                    │
-│  □ Dell          │                    │
-│  ...             │                    │
-│  Khoảng giá      │                    │
-│  [────────○────] │                    │
-│  RAM             │                    │
-│  □ 8GB  □ 16GB   │                    │
-│                  │                    │
-│  [Áp dụng]       │                    │
-└──────────────────┴────────────────────┘
+┌────────────────────────────────┐
+│ Bộ lọc                  [Đóng] │
+├────────────────────────────────┤
+│ Khoảng giá                   ▾ │
+│ Hãng                         ▾ │
+│ RAM                          ▾ │
+│ GPU và các nhóm thông số khác  │
+├────────────────────────────────┤
+│ [Xóa tất cả] [Xem 12 laptop]    │
+└────────────────────────────────┘
 ```
 
 ---
@@ -578,7 +563,7 @@ Dùng `new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })`. 
 | Bộ lọc | Loại | Giá trị |
 |---|---|---|
 | Hãng | Multi-checkbox | Toàn bộ hãng ở mục 2.2 |
-| Khoảng giá | Range slider + input | Từ 0 đến mức cao hơn giữa 100.000.000 VNĐ và giá cao nhất trong catalog, gồm hai đầu mút |
+| Khoảng giá | Chọn một mức hoặc tự nhập | Tất cả, Dưới 10 triệu, 10–15 triệu, 15–20 triệu, Từ 20 triệu |
 | RAM | Multi-checkbox | 4GB, 8GB, 16GB, 32GB, 64GB |
 | Loại ổ cứng | Multi-checkbox | SSD NVMe, SSD, HDD |
 | Hệ điều hành | Multi-checkbox | Danh sách ở mục 8.1 |
@@ -589,6 +574,12 @@ Dùng `new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })`. 
 | Kích thước màn hình | Multi-checkbox | Kích thước inch đã nhập trong CMS |
 
 Hiển thị các bộ lọc đang áp dụng trên danh sách và cho gỡ từng bộ lọc. Bộ lọc thông số chỉ xuất hiện khi catalog có dữ liệu tương ứng.
+
+- Các nhóm có sẵn xuất hiện trực tiếp trên thanh lọc desktop, gồm Khoảng giá, Hãng, RAM và các tiêu chí bổ sung. Tên nhóm xuống dòng khi thiếu chỗ. Mỗi lần mở một nhóm tại chỗ. Trên mobile và tablet, các nhóm nằm trong bảng mở từ đáy.
+- Bấm vào bất kỳ vị trí nào trong mục lọc có checkbox, gồm chữ và phần đệm, để chọn hoặc bỏ chọn. Có thể dùng phím Space khi focus ở checkbox.
+- Chọn nhanh mức giá để cập nhật danh sách ngay. Máy có giá đúng 10, 15 hoặc 20 triệu thuộc mức bắt đầu tại mốc đó.
+- Mục “Tự nhập” có hai ô xếp dọc để hiển thị đủ giá tiền đã định dạng theo VNĐ. Có thể bỏ trống một đầu của khoảng giá. Hai ô trống tương ứng mọi mức giá. Khoảng tự nhập gồm cả hai đầu mút.
+- “Áp dụng giá” hoặc Enter xác nhận khoảng tự nhập. Trên điện thoại, nút “Xem N laptop” ở chân bảng lọc cập nhật theo số kết quả, kể cả khi đang nhập khoảng giá hợp lệ. Nút cũng xác nhận giá đang nhập khi phần “Tự nhập” mở. Nếu giá nhập sai hoặc giá từ lớn hơn giá đến, hiển thị lỗi cạnh ô nhập và giữ khoảng giá đã áp dụng.
 
 ### 9.3 Sắp Xếp
 
@@ -603,7 +594,7 @@ Hiển thị các bộ lọc đang áp dụng trên danh sách và cho gỡ từ
 
 - Kết hợp **OR** trong cùng nhóm và **AND** giữa các nhóm và từ khóa. Ví dụ (Apple hoặc Dell) và RAM 16 GB.
 - Đổi từ khóa, bộ lọc hoặc thứ tự sắp xếp đưa danh sách về trang 1. Mặc định sắp theo mới nhất, dùng `id` để ổn định thứ tự khi giá trị sắp xếp bằng nhau.
-- Nút “Xóa tất cả bộ lọc” ở đầu sidebar.
+- Nút “Xóa tất cả” ở chân bảng lọc và cạnh danh sách lựa chọn khi có từ hai giá trị đang áp dụng.
 
 ---
 
@@ -684,6 +675,7 @@ README.md                    Hướng dẫn cập nhật và triển khai
 - [ ] Trang chủ và điều hướng công khai không chứa mục Quản trị. Đường dẫn `/quan-tri/` mở được trực tiếp, có `noindex` và chỉ hiển thị màn hình kết nối trước khi đăng nhập. Người thiếu token hợp lệ hoặc thiếu quyền không ghi được dữ liệu.
 - [ ] Danh mục tìm kiếm không dấu, lọc, sắp xếp và phân trang 12 sản phẩm. Đổi từ khóa, bộ lọc hoặc sắp xếp đưa về trang 1.
 - [ ] Link chi tiết mở trực tiếp, có ảnh thay thế nếu thiếu ảnh, và trả về 404 khi sản phẩm bị xóa.
+- [ ] Sản phẩm có 1 ảnh vẫn mở được bộ xem. Sản phẩm có nhiều ảnh hiển thị đủ ảnh thu nhỏ và đổi ảnh bằng nút, phím mũi tên hoặc vuốt ngang. Phóng to, kéo và đóng bộ xem hoạt động trên desktop và mobile.
 - [ ] Nút gọi, Zalo và chỉ đường dùng đúng thông tin cửa hàng. Dữ liệu mã máy, bảo hành và tình trạng chỉ xuất hiện khi đã được nhập.
 - [ ] Mã model tìm được khi gõ thiếu dấu phân cách. Các lựa chọn nhu cầu, GPU, dung lượng SSD và kích thước màn hình lọc đúng và có thể bỏ từng lựa chọn.
 - [ ] Chọn tối đa ba laptop, tải lại vẫn giữ lựa chọn trên cùng domain. Hệ thống bỏ ID đã xóa. Bảng cuộn ngang trên mobile.

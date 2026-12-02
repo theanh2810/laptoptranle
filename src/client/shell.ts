@@ -51,14 +51,6 @@ if (bar) {
   if (!onComparePage) void loadCatalog().catch(() => { /* Trang danh mục quản lý thông báo tải. */ });
 }
 
-const gallery = document.querySelector<HTMLImageElement>('#gallery-image');
-const thumbnails = [...document.querySelectorAll<HTMLButtonElement>('[data-image]')];
-thumbnails.forEach((button) => button.addEventListener('click', () => {
-  if (!gallery || !button.dataset.image) return;
-  gallery.src = button.dataset.image;
-  thumbnails.forEach((thumb) => thumb.setAttribute('aria-pressed', String(thumb === button)));
-}));
-
 const copyModel = document.querySelector<HTMLButtonElement>('[data-copy-model]');
 copyModel?.addEventListener('click', async () => {
   const model = copyModel.dataset.copyModel;

@@ -1,9 +1,10 @@
 ---
 import Layout from '../../components/Layout.astro';
+import ProductGallery from '../../components/ProductGallery.astro';
 import StoreContact from '../../components/StoreContact.astro';
 import { products } from '../../lib/catalog';
 import { formatPrice, formatScreenSize, formatWarranty, status } from '../../lib/product';
-import { imagePath, path } from '../../lib/paths';
+import { path } from '../../lib/paths';
 
 export function getStaticPaths() {
   return products.map((product) => ({ params: { id: product.id }, props: { product } }));
@@ -27,22 +28,7 @@ const rows = [
   </nav>
   <article>
     <div class="product-layout">
-      <section aria-label="Ảnh sản phẩm" class="gallery">
-        <div class="product-media gallery-main">
-          {product.images[0] ? (
-            <img id="gallery-image" src={imagePath(product.images[0])} alt={product.name} />
-          ) : <div class="placeholder" role="img" aria-label="Chưa có ảnh sản phẩm"><span class="laptop-shape" aria-hidden="true"></span></div>}
-        </div>
-        {product.images.length > 1 && (
-          <div class="thumbnails">
-            {product.images.map((image, index) => (
-              <button class="thumbnail" type="button" data-image={imagePath(image)} aria-label={'Xem ảnh ' + (index + 1)} aria-pressed={index === 0 ? 'true' : 'false'}>
-                <img src={imagePath(image)} alt="" loading="lazy" />
-              </button>
-            ))}
-          </div>
-        )}
-      </section>
+      <ProductGallery name={product.name} images={product.images} />
       <section class="panel detail-info">
         <p class="muted">{product.brand}</p>
         <h1>{product.name}</h1>

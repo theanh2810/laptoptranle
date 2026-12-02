@@ -1,11 +1,11 @@
 ---
 import Layout from '../components/Layout.astro';
-import { BRANDS, OPERATING_SYSTEMS, RAM, STATUSES, STORAGE_TYPES, USE_CASES } from '../lib/product';
+import { BRANDS, OPERATING_SYSTEMS, PRICE_RANGES, RAM, STATUSES, STORAGE_TYPES, USE_CASES } from '../lib/product';
 
 const filters = [
   { key: 'brand', title: 'Hãng', values: BRANDS },
   { key: 'ramGb', title: 'RAM', values: RAM },
-  { key: 'storageType', title: 'Loại ổ cứng', values: STORAGE_TYPES },
+  { key: 'storageType', title: 'Ổ cứng', values: STORAGE_TYPES },
   { key: 'os', title: 'Hệ điều hành', values: OPERATING_SYSTEMS },
   { key: 'availability', title: 'Trạng thái', values: STATUSES },
 ];
@@ -22,78 +22,92 @@ const filters = [
         {USE_CASES.map(({ id, label }) => <button class="button outline" type="button" data-use-case={id} aria-pressed="false" hidden>{label}</button>)}
       </div>
     </section>
-    <div class="catalog-layout">
-      <div id="filter-anchor">
-        <aside class="filters panel" id="filters" aria-labelledby="filter-title">
-          <div class="section-head">
-            <h2 id="filter-title">Bộ lọc</h2>
-            <button class="button ghost filter-close" type="button" data-close-filters>Đóng</button>
+    <section aria-label="Kết quả tìm kiếm">
+      <div class="catalog-toolbar">
+        <form id="filter-form">
+          <div id="filter-controls" class="filter-controls">
+            <div id="filter-groups" class="filter-groups">
+              <details class="filter-details" id="price-filter">
+                <summary>Khoảng giá <span class="filter-count" data-filter-count="price" hidden></span></summary>
+                <div class="filter-options-panel">
+                  <fieldset class="filter-group">
+                    <legend class="sr-only">Khoảng giá</legend>
+                    <div class="price-options">
+                      {PRICE_RANGES.map(({ id, label }) => (
+                        <button class="button price-option" type="button" data-price-range={id} aria-pressed={id === 'all' ? 'true' : 'false'}>{label}</button>
+                      ))}
+                    </div>
+                    <details class="price-custom" id="price-custom">
+                      <summary>Tự nhập</summary>
+                      <div class="price-inputs">
+                        <label>Từ (₫)<input id="price-min" type="text" inputmode="numeric" autocomplete="off" placeholder="Ví dụ 10.000.000" aria-describedby="price-error" /></label>
+                        <label>Đến (₫)<input id="price-max" type="text" inputmode="numeric" autocomplete="off" placeholder="Ví dụ 15.000.000" aria-describedby="price-error" /></label>
+                        <p class="text-danger" id="price-error" role="alert" hidden></p>
+                        <button type="submit" class="button outline">Áp dụng giá</button>
+                      </div>
+                    </details>
+                  </fieldset>
+                </div>
+              </details>
+              {filters.map(({ key, title, values }) => (
+                <>
+                  {key === 'storageType' && <div id="spec-filters"></div>}
+                  <details class="filter-details">
+                    <summary>{title} <span class="filter-count" data-filter-count={key} hidden></span></summary>
+                    <fieldset class="filter-group filter-options filter-options-panel">
+                      <legend class="sr-only">{title}</legend>
+                      {values.map((value) => (
+                        <label><input type="checkbox" name={key} value={value} /><span>{value}{key === 'ramGb' && ' GB'}</span></label>
+                      ))}
+                    </fieldset>
+                  </details>
+                </>
+              ))}
+              <details class="filter-details" id="usage-options" hidden>
+                <summary>Nhu cầu <span class="filter-count" data-filter-count="useCases" hidden></span></summary>
+                <fieldset class="filter-group filter-options filter-options-panel">
+                  <legend class="sr-only">Nhu cầu sử dụng</legend>
+                  {USE_CASES.map(({ id, label }) => <label hidden><input type="checkbox" name="useCases" value={id} /><span>{label}</span></label>)}
+                </fieldset>
+              </details>
+            </div>
+            <button class="button filter-trigger" type="button" id="show-filters" aria-haspopup="dialog" aria-controls="filter-drawer">
+              Bộ lọc <span class="filter-count" id="all-filter-count" hidden></span>
+            </button>
           </div>
-          <button type="button" class="reset-filter" data-reset-filters>Xóa tất cả bộ lọc</button>
-          <form id="filter-form">
-            {filters.map(({ key, title, values }) => (
-              <fieldset class="filter-group">
-                <legend>{title}</legend>
-                {values.map((value) => (
-                  <label><input type="checkbox" name={key} value={value} />{value}{key === 'ramGb' && ' GB'}</label>
-                ))}
-              </fieldset>
-            ))}
-            <fieldset class="filter-group" id="usage-options" hidden>
-              <legend>Nhu cầu sử dụng</legend>
-              {USE_CASES.map(({ id, label }) => <label hidden><input type="checkbox" name="useCases" value={id} />{label}</label>)}
-            </fieldset>
-            <div id="spec-filters"></div>
-            <fieldset class="filter-group price-filter">
-              <legend>Khoảng giá</legend>
-              <label for="price-slider">Giá tối đa</label>
-              <input id="price-slider" type="range" min="0" max="100000000" value="100000000" step="1" />
-              <div class="price-inputs">
-                <label>Từ (₫)<input id="price-min" type="number" min="0" value="0" step="1" /></label>
-                <label>Đến (₫)<input id="price-max" type="number" min="0" value="100000000" step="1" /></label>
-              </div>
-            </fieldset>
-            <button type="button" class="button primary filter-close" data-close-filters>Áp dụng</button>
-          </form>
-        </aside>
+          <dialog id="filter-drawer" class="filter-drawer" aria-labelledby="filter-title">
+            <header class="filter-drawer-header">
+              <h2 id="filter-title">Bộ lọc</h2>
+              <button class="button ghost" type="button" data-close-filters autofocus>Đóng</button>
+            </header>
+            <div class="filter-drawer-content" id="filter-drawer-content"></div>
+            <footer class="filter-drawer-footer">
+              <button class="button ghost" type="button" data-reset-filters>Xóa tất cả</button>
+              <button class="button primary" type="button" id="view-filter-results" disabled><span aria-live="polite">Xem kết quả</span></button>
+            </footer>
+          </dialog>
+        </form>
+        <label class="sort-label"><span>Sắp xếp</span>
+          <select id="catalog-sort">
+            <option value="latest">Mới nhất</option>
+            <option value="price-up">Giá tăng dần</option>
+            <option value="price-down">Giá giảm dần</option>
+            <option value="name">Tên A → Z</option>
+          </select>
+        </label>
       </div>
-      <dialog id="filter-drawer" class="filter-drawer" aria-labelledby="filter-title"></dialog>
-      <section aria-label="Kết quả tìm kiếm" class="results">
-        <div class="quick-filters" aria-label="Bộ lọc nhanh">
-          <label><span class="sr-only">Lọc nhanh theo hãng</span><select id="quick-brand">
-            <option value="">Tất cả hãng</option><option value="multiple" disabled>Nhiều hãng</option>
-            {BRANDS.map((brand) => <option value={brand}>{brand}</option>)}
-          </select></label>
-          <label><span class="sr-only">Lọc nhanh theo giá tối đa</span><select id="quick-price">
-            <option value="">Mọi mức giá</option><option value="custom" disabled>Khoảng giá tùy chọn</option>
-            <option value="15000000">Đến 15 triệu</option><option value="30000000">Đến 30 triệu</option><option value="50000000">Đến 50 triệu</option>
-          </select></label>
-          <label><span class="sr-only">Lọc nhanh theo RAM</span><select id="quick-ram">
-            <option value="">Mọi mức RAM</option><option value="multiple" disabled>Nhiều mức RAM</option>
-            {RAM.map((ram) => <option value={ram}>{ram} GB</option>)}
-          </select></label>
-        </div>
-        <div class="results-bar">
-          <button class="button outline" type="button" id="show-filters" aria-haspopup="dialog">Lọc</button>
-          <p id="result-count" role="status" aria-live="polite"></p>
-          <label class="sort-label">Sắp xếp
-            <select id="catalog-sort">
-              <option value="latest">Mới nhất</option>
-              <option value="price-up">Giá tăng dần</option>
-              <option value="price-down">Giá giảm dần</option>
-              <option value="name">Tên A → Z</option>
-            </select>
-          </label>
-        </div>
-        <div id="active-filters" class="active-filters" role="group" aria-label="Bộ lọc đang áp dụng" hidden></div>
-        <div id="catalog-grid" class="catalog-grid" aria-busy="true">
-          {Array.from({ length: 4 }, () => <div class="skeleton" aria-hidden="true"></div>)}
-        </div>
-        <p id="catalog-feedback" class="panel feedback" role="status" hidden></p>
-        <button type="button" class="button outline" id="retry-catalog" hidden>Thử lại</button>
-        <nav id="catalog-pagination" class="pagination" aria-label="Phân trang danh mục"></nav>
-      </section>
-    </div>
+      <p id="result-count" role="status" aria-live="polite"></p>
+      <div id="active-filters" class="active-filters" role="group" aria-label="Bộ lọc đang áp dụng" hidden>
+        <div class="active-filter-chips" id="active-filter-chips"></div>
+        <button type="button" class="reset-filter" data-reset-filters hidden>Xóa tất cả</button>
+      </div>
+      <div id="catalog-grid" class="catalog-grid" aria-busy="true">
+        {Array.from({ length: 4 }, () => <div class="skeleton" aria-hidden="true"></div>)}
+      </div>
+      <p id="catalog-feedback" class="panel feedback" role="status" hidden></p>
+      <button type="button" class="button outline" id="retry-catalog" hidden>Thử lại</button>
+      <nav id="catalog-pagination" class="pagination" aria-label="Phân trang danh mục"></nav>
+    </section>
   </section>
 </Layout>
 <script>

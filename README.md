@@ -1,6 +1,6 @@
 # Laptop Trần Lê
 
-Website danh mục tĩnh bằng Astro, TypeScript và Tailwind CSS. Trang công khai và CMS dùng cùng tên miền. Mở CMS trực tiếp tại `/quan-tri/`. Dữ liệu và ảnh nằm trong repo GitHub theo [đặc tả 1.4](laptop-web-fullspec.md).
+Website danh mục tĩnh bằng Astro, TypeScript và Tailwind CSS. Trang công khai và CMS dùng cùng tên miền. Mở CMS trực tiếp tại `/quan-tri/`. Dữ liệu và ảnh nằm trong repo GitHub theo [đặc tả 1.8](laptop-web-fullspec.md).
 
 ## Chạy tại máy
 
@@ -16,7 +16,7 @@ npm run dev
 
 ### Đưa dữ liệu vào demo tại máy
 
-Để xem danh mục minh họa có sẵn, chạy `npm run dev:demo` rồi mở URL ở dòng **Local**. Bộ mẫu gồm 6 laptop và 6 ảnh do ImageGen tạo. JSON nằm trong `demo-data/laptops/` và ảnh WebP nằm trong `demo-data/public/images/laptops/`. Dùng `npm run validate:demo` để kiểm tra riêng bộ mẫu. Chế độ này dùng danh sách so sánh riêng và tắt kết nối CMS.
+Để xem danh mục minh họa có sẵn, chạy `npm run dev:demo` rồi mở URL ở dòng **Local**. Bộ mẫu gồm 6 laptop và 12 ảnh do ImageGen tạo. Mở [Acer Nitro V 15](http://localhost:4321/laptops/33ac5403-4b11-455f-9cbf-8725af63432e/) để thử với 5 ảnh hoặc [Lenovo ThinkPad T14](http://localhost:4321/laptops/b9cc573b-ed3e-47f6-93c1-143038edb4c1/) để thử với 3 ảnh khi dùng cổng mặc định. JSON nằm trong `demo-data/laptops/` và ảnh WebP nằm trong `demo-data/public/images/laptops/`. Dùng `npm run validate:demo` để kiểm tra riêng bộ mẫu. Chế độ này dùng danh sách so sánh riêng và tắt kết nối CMS.
 
 Lệnh `npm run dev` và workflow GitHub Pages dùng dữ liệu của cửa hàng trong `data/laptops/`.
 

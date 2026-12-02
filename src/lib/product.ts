@@ -4,6 +4,21 @@ export const STORAGE_TYPES = ['SSD NVMe', 'SSD', 'HDD'] as const;
 export const OPERATING_SYSTEMS = ['Windows 11', 'macOS', 'FreeDOS', 'Linux', 'Khác'] as const;
 export const STATUSES = ['Còn hàng', 'Hết hàng', 'Ngừng kinh doanh'] as const;
 export const CONDITIONS = ['Mới', 'Đã qua sử dụng', 'Trưng bày'] as const;
+export interface PriceRange {
+  id: string;
+  label: string;
+  min?: number;
+  max?: number;
+}
+
+export const PRICE_RANGES: readonly PriceRange[] = [
+  { id: 'all', label: 'Tất cả' },
+  { id: 'under-10', label: 'Dưới 10 triệu', max: 9_999_999 },
+  { id: '10-to-15', label: '10–15 triệu', min: 10_000_000, max: 14_999_999 },
+  { id: '15-to-20', label: '15–20 triệu', min: 15_000_000, max: 19_999_999 },
+  { id: 'from-20', label: 'Từ 20 triệu', min: 20_000_000 },
+];
+
 export const USE_CASES = [
   { id: 'office', label: 'Học tập – Văn phòng' },
   { id: 'gaming', label: 'Gaming' },
