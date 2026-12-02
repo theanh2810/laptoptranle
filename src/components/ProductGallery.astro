@@ -1,0 +1,62 @@
+---
+import { imagePath } from '../lib/paths';
+
+interface Props {
+  name: string;
+  images: string[];
+}
+
+const { name, images } = Astro.props;
+const many = images.length > 1;
+---
+<section aria-label="Ảnh sản phẩm" class="gallery">
+  {images.length > 0 ? (
+    <div id="product-gallery" data-product-name={name}>
+      <div class="product-media gallery-main">
+        <button id="gallery-open" class="gallery-open" type="button" aria-label="Mở ảnh để phóng to" aria-haspopup="dialog">
+          <img id="gallery-image" src={imagePath(images[0])} alt={name + ' – ảnh 1'} draggable="false" />
+          <span class="gallery-zoom-label" aria-hidden="true">Phóng to</span>
+        </button>
+      </div>
+      {many && (
+        <>
+          <div class="gallery-toolbar">
+            <button type="button" class="button outline" data-gallery-step="-1">Ảnh trước</button>
+            <p data-gallery-count role="status">Ảnh 1 / {images.length}</p>
+            <button type="button" class="button outline" data-gallery-step="1">Ảnh tiếp</button>
+          </div>
+          <div class="thumbnails" role="group" aria-label="Ảnh thu nhỏ">
+            {images.map((image, index) => (
+              <button class="thumbnail" type="button" data-gallery-src={imagePath(image)} aria-label={'Xem ảnh ' + (index + 1)} aria-pressed={index === 0 ? 'true' : 'false'}>
+                <img src={imagePath(image)} alt="" loading="lazy" draggable="false" />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      <dialog id="gallery-dialog" class="gallery-dialog" aria-labelledby="gallery-dialog-title">
+        <div class="gallery-dialog-header">
+          <h2 id="gallery-dialog-title">{name}</h2>
+          <button class="button ghost" id="gallery-close" type="button" autofocus>Đóng</button>
+        </div>
+        <div class="gallery-viewport" id="gallery-viewport" tabindex="0" aria-label="Khung xem ảnh">
+          <img class="gallery-dialog-image" id="gallery-dialog-image" alt="" draggable="false" />
+        </div>
+        <div class="gallery-dialog-toolbar">
+          {many && <button class="button outline" type="button" data-gallery-step="-1">Ảnh trước</button>}
+          <p data-gallery-count role="status" hidden={!many}>Ảnh 1 / {images.length}</p>
+          <button class="button primary" id="gallery-zoom" type="button" aria-controls="gallery-viewport">Phóng to 2×</button>
+          {many && <button class="button outline" type="button" data-gallery-step="1">Ảnh tiếp</button>}
+        </div>
+      </dialog>
+    </div>
+  ) : (
+    <div class="product-media gallery-main">
+      <div class="placeholder" role="img" aria-label="Chưa có ảnh sản phẩm"><span class="laptop-shape" aria-hidden="true"></span></div>
+    </div>
+  )}
+</section>
+
+<script>
+  import '../client/gallery';
+</script>

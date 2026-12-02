@@ -23,7 +23,11 @@
   "storageType": "SSD NVMe",
   "discontinued": false,
   "images": [
-    "33ac5403-4b11-455f-9cbf-8725af63432e-acer.webp"
+    "33ac5403-4b11-455f-9cbf-8725af63432e-acer.webp",
+    "33ac5403-4b11-455f-9cbf-8725af63432e-acer-mat-truoc.webp",
+    "33ac5403-4b11-455f-9cbf-8725af63432e-acer-cong-ket-noi.webp",
+    "33ac5403-4b11-455f-9cbf-8725af63432e-acer-mat-lung.webp",
+    "33ac5403-4b11-455f-9cbf-8725af63432e-acer-ban-phim.webp"
   ],
   "createdAt": "2026-11-18T02:00:00.000Z",
   "updatedAt": "2026-11-18T02:00:00.000Z",

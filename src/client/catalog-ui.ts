@@ -1,5 +1,5 @@
 import { detailPath } from '../lib/paths';
-import { BRANDS, formatPrice, formatScreenSize, matchesProductSearch, normalizeSearch, status, type Laptop } from '../lib/product';
+import { BRANDS, PRICE_RANGES, formatPrice, formatScreenSize, matchesProductSearch, normalizeSearch, status, type Laptop, type PriceRange } from '../lib/product';
 import { badge, button, byId, element, link, productImage } from './dom';
 import { loadCatalog, syncCompareButtons } from './comparison';
 
@@ -8,33 +8,42 @@ const count = byId('result-count');
 const pagination = byId('catalog-pagination');
 const feedback = byId('catalog-feedback');
 const retry = byId('retry-catalog');
-const filters = byId('filters');
-const filterAnchor = byId('filter-anchor');
 const form = byId<HTMLFormElement>('filter-form');
+const filterControls = byId('filter-controls');
+const filterGroups = byId('filter-groups');
 const sort = byId<HTMLSelectElement>('catalog-sort');
 const search = byId<HTMLInputElement>('catalog-search');
 const priceMin = byId<HTMLInputElement>('price-min');
 const priceMax = byId<HTMLInputElement>('price-max');
-const slider = byId<HTMLInputElement>('price-slider');
-const quickBrand = byId<HTMLSelectElement>('quick-brand');
-const quickPrice = byId<HTMLSelectElement>('quick-price');
-const quickRam = byId<HTMLSelectElement>('quick-ram');
+const priceFilter = byId<HTMLDetailsElement>('price-filter');
+const priceSummary = priceFilter.querySelector('summary')!;
+const priceCustom = byId<HTMLDetailsElement>('price-custom');
+const priceError = byId('price-error');
+const priceOptions = [...form.querySelectorAll<HTMLButtonElement>('[data-price-range]')];
 const activeFilters = byId('active-filters');
+const activeChips = byId('active-filter-chips');
+const resetActive = activeFilters.querySelector<HTMLButtonElement>('[data-reset-filters]')!;
+const allFilterCount = byId('all-filter-count');
 const usageButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-use-case]')];
 const usageOptions = [...form.querySelectorAll<HTMLInputElement>('input[name="useCases"]')];
 const drawer = byId<HTMLDialogElement>('filter-drawer');
+const drawerContent = byId('filter-drawer-content');
 const openFilters = byId<HTMLButtonElement>('show-filters');
+const viewResults = byId<HTMLButtonElement>('view-filter-results');
+const viewResultsLabel = viewResults.querySelector('span')!;
 const pageSize = 12;
 const desktop = matchMedia('(min-width: 1025px)');
 const collator = new Intl.Collator('vi', { sensitivity: 'base', numeric: true });
+const allPrices = PRICE_RANGES[0];
 const specFilters = [
-  { key: 'gpu', title: 'GPU', get: (p: Laptop) => p.gpu?.trim() || '', label: (value: string) => value },
-  { key: 'ssd', title: 'Dung lượng SSD', get: (p: Laptop) => p.storageType !== 'HDD' ? String(p.storageGb) : '', label: (value: string) => value + ' GB' },
-  { key: 'screenInches', title: 'Kích thước màn hình', get: (p: Laptop) => p.screenInches === undefined ? '' : String(p.screenInches), label: (value: string) => formatScreenSize(Number(value)) },
+  { key: 'gpu', title: 'GPU', shortTitle: 'GPU', get: (p: Laptop) => p.gpu?.trim() || '', label: (value: string) => value },
+  { key: 'ssd', title: 'Dung lượng SSD', shortTitle: 'SSD', get: (p: Laptop) => p.storageType !== 'HDD' ? String(p.storageGb) : '', label: (value: string) => value + ' GB' },
+  { key: 'screenInches', title: 'Kích thước màn hình', shortTitle: 'Màn hình', get: (p: Laptop) => p.screenInches === undefined ? '' : String(p.screenInches), label: (value: string) => formatScreenSize(Number(value)) },
 ];
 
 let catalog: Laptop[] | undefined;
-let priceLimit = 100_000_000;
+let matchesWithoutPrice: Laptop[] = [];
+let appliedPrice = allPrices;
 let page = 1;
 let query = '';
 let debounce: ReturnType<typeof setTimeout>;
@@ -79,46 +88,145 @@ function populateExtraFilters(products: Laptop[]) {
     control.closest('label')!.hidden = !available;
   }
   for (const control of usageButtons) control.hidden = !categories.has(control.dataset.useCase || '');
-  const fieldsets = specFilters.flatMap(({ key, title, get, label }) => {
+  const sections = specFilters.flatMap(({ key, title, shortTitle, get, label }) => {
     const values = [...new Set(products.map(get).filter(Boolean))].sort(collator.compare);
     if (!values.length) return [];
-    const group = element('fieldset', '', 'filter-group');
-    group.append(element('legend', title));
+    const details = element('details', '', 'filter-details');
+    const group = element('fieldset', '', 'filter-group filter-options filter-options-panel');
+    group.append(element('legend', title, 'sr-only'));
     for (const value of values) {
       const entry = element('label');
       const control = element('input');
       control.type = 'checkbox';
       control.name = key;
       control.value = value;
-      entry.append(control, label(value));
+      entry.append(control, element('span', label(value)));
       group.append(entry);
     }
-    return [group];
+    const summary = element('summary', shortTitle);
+    const countBadge = element('span', '', 'filter-count');
+    countBadge.dataset.filterCount = key;
+    countBadge.hidden = true;
+    summary.append(countBadge);
+    details.append(summary, group);
+    return [details];
   });
-  byId('spec-filters').replaceChildren(...fieldsets);
+  byId('spec-filters').replaceChildren(...sections);
 }
 
-function renderActiveFilters(min: number, max: number) {
+function readPrice(input: HTMLInputElement) {
+  const raw = input.value.trim();
+  if (!raw) return undefined;
+  if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:\s*₫)?$/u.test(raw)) return NaN;
+  const value = Number(raw.replace(/[^\d]/g, ''));
+  return Number.isSafeInteger(value) ? value : NaN;
+}
+
+function clearPriceError() {
+  priceMin.removeAttribute('aria-invalid');
+  priceMax.removeAttribute('aria-invalid');
+  priceError.hidden = true;
+  priceError.textContent = '';
+}
+
+function setPricePreset(range: PriceRange) {
+  appliedPrice = range;
+  priceCustom.open = false;
+  priceMin.value = priceMax.value = '';
+  clearPriceError();
+}
+
+function readCustomPrice() {
+  const min = readPrice(priceMin);
+  const max = readPrice(priceMax);
+  const invalid = Number.isNaN(min) ? priceMin : Number.isNaN(max) ? priceMax : undefined;
+  const reversed = min !== undefined && max !== undefined && min > max;
+  return { min, max, invalid, reversed };
+}
+
+function readPriceDraftInDrawer() {
+  if (filterGroups.parentElement !== drawerContent || !priceFilter.open || !priceCustom.open) return;
+  if (appliedPrice.id === 'custom' || priceMin.value.trim() || priceMax.value.trim()) return readCustomPrice();
+}
+
+function matchesPrice(price: number, { min, max }: Pick<PriceRange, 'min' | 'max'>) {
+  return (min === undefined || price >= min) && (max === undefined || price <= max);
+}
+
+function updateResultAction(appliedTotal?: number) {
+  if (!catalog) return;
+  viewResults.disabled = false;
+  const draft = readPriceDraftInDrawer();
+  if (draft?.invalid || draft?.reversed) {
+    viewResultsLabel.textContent = 'Áp dụng và xem';
+    return;
+  }
+  const range = draft ?? appliedPrice;
+  const total = !draft && appliedTotal !== undefined ? appliedTotal
+    : matchesWithoutPrice.filter((product) => matchesPrice(product.price, range)).length;
+  viewResultsLabel.textContent = `Xem ${total} laptop`;
+}
+
+function applyCustomPrice() {
+  clearPriceError();
+  const { min, max, invalid, reversed } = readCustomPrice();
+  if (invalid || reversed) {
+    const input = invalid ?? priceMax;
+    priceFilter.open = true;
+    input.setAttribute('aria-invalid', 'true');
+    priceError.hidden = false;
+    priceError.textContent = invalid ? 'Nhập số tiền bằng đồng, ví dụ 12.500.000.' : 'Giá đến phải lớn hơn hoặc bằng giá từ.';
+    input.focus();
+    return false;
+  }
+
+  const minLabel = min === undefined ? '' : formatPrice(min);
+  const maxLabel = max === undefined ? '' : formatPrice(max);
+  priceMin.value = minLabel;
+  priceMax.value = maxLabel;
+  if (!minLabel && !maxLabel) {
+    appliedPrice = allPrices;
+  } else {
+    const label = !minLabel ? 'Đến ' + maxLabel
+      : !maxLabel ? 'Từ ' + minLabel
+      : min === max ? minLabel : minLabel + ' – ' + maxLabel;
+    appliedPrice = { id: 'custom', min, max, label };
+  }
+  changed();
+  return true;
+}
+
+function setFilterCount(badge: HTMLElement, total: number) {
+  badge.hidden = total === 0;
+  badge.textContent = String(total);
+}
+
+function renderActiveFilters() {
   function chip(label: string, clear: () => void) {
     const node = button(label + ' ×', 'filter-chip');
     node.setAttribute('aria-label', 'Bỏ bộ lọc ' + label);
     node.addEventListener('click', () => {
       clear();
       changed();
-      (activeFilters.querySelector('button') ?? quickBrand).focus();
+      (activeChips.querySelector('button') ?? (desktop.matches ? priceSummary : openFilters)).focus();
     });
     return node;
   }
-  const chips = [...form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked')].map((input) =>
-    chip(input.labels?.[0]?.textContent?.trim() || input.value, () => { input.checked = false; }),
-  );
-  if (min !== 0 || max !== priceLimit) {
-    chips.push(chip(formatPrice(min) + ' – ' + formatPrice(max), () => {
-      priceMin.value = '0';
-      priceMax.value = slider.value = String(priceLimit);
-    }));
+  const counts = new Map<string, number>();
+  const chips = [...form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked')].map((input) => {
+    counts.set(input.name, (counts.get(input.name) ?? 0) + 1);
+    return chip(input.labels?.[0]?.textContent?.trim() || input.value, () => { input.checked = false; });
+  });
+  if (appliedPrice !== allPrices) {
+    chips.unshift(chip(appliedPrice.label, () => setPricePreset(allPrices)));
+    counts.set('price', 1);
   }
-  activeFilters.replaceChildren(...chips);
+  for (const badge of filterGroups.querySelectorAll<HTMLElement>('[data-filter-count]')) {
+    setFilterCount(badge, counts.get(badge.dataset.filterCount ?? '') ?? 0);
+  }
+  setFilterCount(allFilterCount, chips.length);
+  activeChips.replaceChildren(...chips);
+  resetActive.hidden = chips.length < 2;
   activeFilters.hidden = chips.length === 0;
 }
 
@@ -135,18 +243,15 @@ function render() {
     [selected('availability'), (p: Laptop) => status(p).label],
     ...specFilters.map(({ key, get }) => [selected(key), get] as const),
   ] as const;
-  const min = priceMin.value === '' ? 0 : priceMin.valueAsNumber;
-  const max = priceMax.value === '' ? priceLimit : priceMax.valueAsNumber;
-  quickBrand.value = brands.length > 1 ? 'multiple' : brands[0] || '';
-  quickRam.value = ram.length > 1 ? 'multiple' : ram[0] || '';
-  quickPrice.value = min !== 0 ? 'custom' : max === priceLimit ? '' : [15_000_000, 30_000_000, 50_000_000].includes(max) ? String(max) : 'custom';
-  const filtered = catalog.filter((p) =>
-    matchesProductSearch(p, query) && min <= p.price && p.price <= max &&
+  for (const control of priceOptions) control.setAttribute('aria-pressed', String(control.dataset.priceRange === appliedPrice.id));
+  matchesWithoutPrice = catalog.filter((p) =>
+    matchesProductSearch(p, query) &&
     (usage.length === 0 || p.useCases?.some((option) => usage.includes(option))) &&
     groups.every(([values, key]) => values.length === 0 || values.includes(key(p))),
   );
+  const filtered = matchesWithoutPrice.filter((product) => matchesPrice(product.price, appliedPrice));
   for (const control of usageButtons) control.setAttribute('aria-pressed', String(usage.includes(control.dataset.useCase || '')));
-  renderActiveFilters(min, max);
+  renderActiveFilters();
   filtered.sort((a, b) => {
     const difference = sort.value === 'price-up' ? a.price - b.price
       : sort.value === 'price-down' ? b.price - a.price
@@ -158,6 +263,7 @@ function render() {
   page = Math.min(page, lastPage);
   const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
   count.textContent = `Hiển thị ${visible.length} / ${filtered.length} laptop`;
+  updateResultAction(filtered.length);
   grid.replaceChildren(...visible.map(card));
   grid.setAttribute('aria-busy', 'false');
   feedback.hidden = visible.length > 0;
@@ -201,11 +307,7 @@ async function load() {
   feedback.hidden = true;
   grid.setAttribute('aria-busy', 'true');
   try {
-    const useDefaultPrice = !catalog || priceMax.value === String(priceLimit);
     catalog = await loadCatalog();
-    priceLimit = catalog.reduce((maximum, laptop) => Math.max(maximum, laptop.price), 100_000_000);
-    priceMax.max = priceMin.max = slider.max = String(priceLimit);
-    if (useDefaultPrice) priceMax.value = slider.value = String(priceLimit);
     populateExtraFilters(catalog);
     render();
   } catch {
@@ -236,38 +338,124 @@ for (const control of usageButtons) {
     changed();
   });
 }
-for (const [select, key] of [[quickBrand, 'brand'], [quickRam, 'ramGb']] as const) {
-  select.addEventListener('change', () => {
-    for (const input of form.querySelectorAll<HTMLInputElement>('input[name="' + key + '"]')) input.checked = input.value === select.value;
+
+function closeFilterGroups(except?: HTMLDetailsElement) {
+  for (const group of filterGroups.querySelectorAll<HTMLDetailsElement>('.filter-details[open]')) {
+    if (group !== except) group.open = false;
+  }
+}
+
+function positionDropdown(group: HTMLDetailsElement) {
+  const panel = group.querySelector<HTMLElement>('.filter-options-panel');
+  if (!panel) return;
+  const maxRight = document.documentElement.clientWidth - 16;
+  const overflow = group.getBoundingClientRect().left + panel.offsetWidth - maxRight;
+  group.style.setProperty('--filter-popup-shift', `${-Math.max(0, overflow)}px`);
+}
+
+function dismissPriceDropdown() {
+  if (!desktop.matches || drawer.open) return;
+  priceFilter.open = false;
+  priceSummary.focus();
+}
+
+for (const control of priceOptions) {
+  control.addEventListener('click', () => {
+    const range = PRICE_RANGES.find((preset) => preset.id === control.dataset.priceRange);
+    if (!range) return;
+    setPricePreset(range);
     changed();
+    dismissPriceDropdown();
   });
 }
-quickPrice.addEventListener('change', () => {
-  priceMin.value = '0';
-  priceMax.value = slider.value = quickPrice.value || String(priceLimit);
-  changed();
+for (const input of [priceMin, priceMax]) {
+  input.addEventListener('input', () => {
+    clearPriceError();
+    if (drawer.open) updateResultAction();
+  });
+  input.addEventListener('blur', () => {
+    const value = readPrice(input);
+    if (value !== undefined && !Number.isNaN(value)) input.value = formatPrice(value);
+  });
+}
+priceFilter.addEventListener('toggle', () => { if (drawer.open) updateResultAction(); });
+priceCustom.addEventListener('toggle', () => { if (drawer.open) updateResultAction(); });
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (priceCustom.open && applyCustomPrice()) dismissPriceDropdown();
 });
-form.addEventListener('submit', (event) => event.preventDefault());
 form.addEventListener('input', (event) => {
-  if (event.target === slider) priceMax.value = slider.value;
-  if (event.target === priceMax) slider.value = priceMax.value || String(priceLimit);
-  changed();
+  if (event.target instanceof HTMLInputElement && event.target.type === 'checkbox') changed();
 });
-document.querySelector('[data-reset-filters]')?.addEventListener('click', () => {
-  form.reset();
-  priceMax.value = slider.value = String(priceLimit);
-  changed();
+document.querySelectorAll('[data-reset-filters]').forEach((control) => {
+  control.addEventListener('click', () => {
+    form.reset();
+    setPricePreset(allPrices);
+    changed();
+    if (control === resetActive) (desktop.matches ? priceSummary : openFilters).focus();
+  });
+});
+
+filterGroups.addEventListener('toggle', (event) => {
+  const group = event.target;
+  if (!desktop.matches || !(group instanceof HTMLDetailsElement) || !group.matches('.filter-details[open]')) return;
+  closeFilterGroups(group);
+  positionDropdown(group);
+}, true);
+filterGroups.addEventListener('mousedown', (event) => {
+  if (!desktop.matches || event.button !== 0 || !(event.target instanceof Element)) return;
+  const label = event.target.closest<HTMLLabelElement>('.filter-options label');
+  if (label?.control && event.target !== label.control) {
+    // Keep focus inside the dropdown until the label activates its checkbox.
+    event.preventDefault();
+  }
+});
+filterGroups.addEventListener('focusout', (event) => {
+  if (!desktop.matches || !(event.target instanceof Element) || !(event.relatedTarget instanceof Node)) return;
+  const group = event.target.closest<HTMLDetailsElement>('.filter-details');
+  if (group && !group.contains(event.relatedTarget)) group.open = false;
+});
+window.addEventListener('resize', () => {
+  const openGroup = filterGroups.querySelector<HTMLDetailsElement>('.filter-details[open]');
+  if (desktop.matches && openGroup) positionDropdown(openGroup);
+});
+document.addEventListener('click', (event) => {
+  if (desktop.matches && event.target instanceof Node && !filterGroups.contains(event.target)) closeFilterGroups();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !desktop.matches) return;
+  const openGroup = filterGroups.querySelector<HTMLDetailsElement>('.filter-details[open]');
+  if (!openGroup) return;
+  event.preventDefault();
+  openGroup.open = false;
+  openGroup.querySelector('summary')?.focus();
+});
+
+viewResults.addEventListener('click', () => {
+  if (readPriceDraftInDrawer() && !applyCustomPrice()) return;
+  drawer.close();
 });
 openFilters.addEventListener('click', () => {
-  drawer.append(filters);
+  closeFilterGroups();
+  drawerContent.append(filterGroups);
   drawer.showModal();
+  updateResultAction();
 });
-drawer.addEventListener('close', () => filterAnchor.append(filters));
+drawer.addEventListener('close', () => {
+  if (drawer.open) return;
+  closeFilterGroups();
+  filterControls.prepend(filterGroups);
+});
 drawer.addEventListener('click', (event) => {
-  if (event.target === drawer) drawer.close();
+  if (event.target !== drawer) return;
+  const { left, right, top, bottom } = drawer.getBoundingClientRect();
+  if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) drawer.close();
 });
 document.querySelectorAll('[data-close-filters]').forEach((node) => node.addEventListener('click', () => drawer.close()));
-desktop.addEventListener('change', () => { if (desktop.matches && drawer.open) drawer.close(); });
+desktop.addEventListener('change', () => {
+  closeFilterGroups();
+  if (drawer.open) drawer.close();
+});
 window.addEventListener('hashchange', () => { if (drawer.open) drawer.close(); });
 retry.addEventListener('click', () => void load());
 void load();
