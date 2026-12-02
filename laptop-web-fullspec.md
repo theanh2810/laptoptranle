@@ -1,7 +1,7 @@
 # 🖥️ Đặc Tả Đầy Đủ — Web Laptop Trần Lê
 
 > **Domain**: laptoptranle.vn  
-> **Phiên bản tài liệu**: 2.1\
+> **Phiên bản tài liệu**: 2.2\
 > **Ngày**: 02/12/2026\
 > **Trạng thái**: Chờ duyệt ✍️
 
@@ -405,7 +405,7 @@ BORDER
 ### 6.1 Breakpoints
 
 ```
-Mobile:   < 640px    → 1 cột card, bộ lọc mở từ đáy
+Mobile:   < 640px    → 2 cột card, bộ lọc mở từ đáy
 Tablet:   640–1024px → 2 cột card, bộ lọc mở từ đáy
 Desktop:  1025–1280px → 3 cột card, thanh lọc ngang
 Large:    ≥ 1281px → 4 cột card, thanh lọc ngang
@@ -416,7 +416,7 @@ Large:    ≥ 1281px → 4 cột card, thanh lọc ngang
 #### Trang Chủ
 | Màn hình | Bộ lọc | Lưới sản phẩm |
 |---|---|---|
-| Mobile < 640px | Nút “Bộ lọc” mở bảng từ đáy, bên cạnh “Sắp xếp” | 1 cột |
+| Mobile < 640px | Nút “Bộ lọc” mở bảng từ đáy, bên cạnh “Sắp xếp” | 2 cột |
 | Tablet 640–1024px | Cùng cách mở như mobile | 2 cột |
 | Desktop 1025–1280px | Các nhóm hiện trên thanh ngang và xuống dòng khi thiếu chỗ. Bấm tên nhóm để mở tại chỗ | 3 cột |
 | Large ≥ 1281px | Thanh lọc ngang như desktop | 4 cột |
@@ -431,9 +431,11 @@ Large:    ≥ 1281px → 4 cột card, thanh lọc ngang
 #### Card Laptop
 | Màn hình | Số cột | Ảnh height | Font giá |
 |---|---|---|---|
-| Mobile | 1 | 180px | 18px |
+| Mobile | 2 | Tỷ lệ 4:3 theo chiều rộng thẻ | 16px |
 | Tablet | 2 | 200px | 18px |
 | Desktop | 3-4 | 220px | 20px |
+
+Trên điện thoại, thông số dài có thể xuống dòng. Hai nút so sánh và xem chi tiết xếp dọc trong thẻ, mỗi nút cao ít nhất 44 px.
 
 #### Trang Chi Tiết
 | Màn hình | Layout |

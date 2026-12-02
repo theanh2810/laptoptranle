@@ -1,6 +1,6 @@
 # Laptop Trần Lê
 
-Website danh mục tĩnh bằng Astro, TypeScript và Tailwind CSS. Trang công khai và CMS dùng cùng tên miền. Mở CMS trực tiếp tại `/quan-tri/`. Dữ liệu và ảnh nằm trong repo GitHub theo [đặc tả 2.1](laptop-web-fullspec.md).
+Website danh mục tĩnh bằng Astro, TypeScript và Tailwind CSS. Trang công khai và CMS dùng cùng tên miền. Mở CMS trực tiếp tại `/quan-tri/`. Dữ liệu và ảnh nằm trong repo GitHub theo [đặc tả 2.2](laptop-web-fullspec.md).
 
 ## Chạy tại máy
 
