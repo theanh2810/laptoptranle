@@ -52,7 +52,7 @@ const rows = [
         )}
         <section class="detail-contact" aria-labelledby="detail-contact-title">
           <h2 id="detail-contact-title">Liên hệ cửa hàng</h2>
-          <StoreContact />
+          <StoreContact product={product} />
         </section>
         <dl class="details-list">
           {rows.map(([label, value]) => <div><dt>{label}</dt><dd>{value ?? '—'}</dd></div>)}

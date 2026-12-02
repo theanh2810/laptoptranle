@@ -2,7 +2,8 @@
 import '@fontsource-variable/inter';
 import '../styles/global.css';
 import { path } from '../lib/paths';
-import StoreContact from './StoreContact.astro';
+import { store } from '../lib/store';
+import SiteFooter from './SiteFooter.astro';
 
 const { title, description = 'Xem, tìm kiếm và so sánh laptop tại Laptop Trần Lê.', home = false, admin = false } = Astro.props;
 const canonical = !admin && Astro.site && new URL(Astro.url.pathname, Astro.site);
@@ -14,7 +15,7 @@ const demo = import.meta.env.LAPTOP_DEMO;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#2563EB" />
+    <meta name="theme-color" content="#ffffff" />
     {(admin || demo) && <meta name="robots" content="noindex, nofollow" />}
     {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'self'; object-src 'none'" />}
     <title>{title} | Laptop Trần Lê</title>
@@ -23,19 +24,21 @@ const demo = import.meta.env.LAPTOP_DEMO;
   <body>
     <a class="skip-link" href="#noi-dung">Đến nội dung chính</a>
     <header class="site-header">
-      <div class="wrap header-row">
-        <a class="brand" href={path()} aria-label="Laptop Trần Lê, trang chủ">
+      <div class:list={['wrap', 'header-row', { 'header-row--search': home }]}>
+        <a class="brand" href={path()} aria-label="Laptop Trần Lê, trang chủ" aria-current={home ? 'page' : undefined}>
           <span class="brand-mark" aria-hidden="true"><i></i></span><span>Laptop Trần Lê</span>
         </a>
-        <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Mở điều hướng">☰</button>
-        <nav id="site-nav" aria-label="Điều hướng chính">
-          <a href={path()} aria-current={home ? 'page' : undefined}>{admin ? 'Về trang chủ' : 'Trang chủ'}</a>
-        </nav>
         {home && (
-          <div class="header-search">
+          <div class="header-search" role="search">
             <label class="sr-only" for="catalog-search">Tìm theo tên hoặc mã laptop</label>
             <span class="search-icon" aria-hidden="true"></span>
             <input type="search" id="catalog-search" placeholder="Tìm theo tên hoặc mã máy..." autocomplete="off" />
+          </div>
+        )}
+        {!admin && (
+          <div class="header-contact" role="group" aria-label="Liên hệ cửa hàng">
+            <a class="header-call" href={store.phoneLink} aria-label={`Gọi cửa hàng ${store.phone}`}>Gọi cửa hàng</a>
+            <a class="button primary header-zalo" href={store.zaloLink} target="_blank" rel="noopener noreferrer">Tư vấn Zalo</a>
           </div>
         )}
       </div>
@@ -44,12 +47,9 @@ const demo = import.meta.env.LAPTOP_DEMO;
       {demo && <p class="notice demo-notice"><strong>Danh mục mẫu.</strong> Giá, tình trạng và ảnh chỉ dùng để minh họa.</p>}
       <slot />
     </main>
-    <footer class="site-footer">
-      <div class="wrap footer-content">
-        <a href={path()}>Laptop Trần Lê</a>
-        {!admin && <StoreContact compact />}
-      </div>
-    </footer>
+    {admin ? (
+      <footer class="admin-footer"><div class="wrap"><a href={path()}>Laptop Trần Lê</a></div></footer>
+    ) : <SiteFooter />}
     {!admin && <aside class="compare-bar" id="compare-bar" aria-label="Danh sách so sánh" hidden>
       <div class="wrap compare-bar-inner">
         <strong id="compare-count"></strong>
