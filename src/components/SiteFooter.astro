@@ -32,7 +32,7 @@ import { store, storePolicies } from '../lib/store';
         {storePolicies.map(({ id, label, policy }) => policy && (
           'url' in policy ? <a href={policy.url}>{label}</a> : (
             <>
-              <button type="button" data-policy-dialog={id} aria-haspopup="dialog" aria-controls={id} hidden>{label}</button>
+              <button type="button" data-open-dialog={id} aria-haspopup="dialog" aria-controls={id} hidden>{label}</button>
               <noscript><details><summary>{label}</summary><p>{policy.text}</p></details></noscript>
             </>
           )
@@ -42,12 +42,12 @@ import { store, storePolicies } from '../lib/store';
   </div>
 </footer>
 {storePolicies.map(({ id, label, policy }) => policy && 'text' in policy && (
-  <dialog class="policy-dialog" id={id} aria-labelledby={`${id}-title`}>
-    <div class="policy-dialog-header">
+  <dialog class="content-dialog" id={id} aria-labelledby={`${id}-title`}>
+    <div class="content-dialog-header">
       <h2 id={`${id}-title`}>{label}</h2>
       <form method="dialog"><button type="submit" class="button ghost" autofocus>Đóng</button></form>
     </div>
-    <div class="policy-dialog-content" tabindex="0">
+    <div class="content-dialog-body" tabindex="0">
       {policy.text.split('\n\n').map((paragraph) => <p>{paragraph}</p>)}
     </div>
   </dialog>

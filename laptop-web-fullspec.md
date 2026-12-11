@@ -1,8 +1,8 @@
 # 🖥️ Đặc Tả Đầy Đủ — Web Laptop Trần Lê
 
 > **Domain**: laptoptranle.vn  
-> **Phiên bản tài liệu**: 2.2\
-> **Ngày**: 02/12/2026\
+> **Phiên bản tài liệu**: 2.4\
+> **Ngày**: 11/12/2026\
 > **Trạng thái**: Chờ duyệt ✍️
 
 ---
@@ -141,10 +141,17 @@ flowchart TD
 
 ### 4.1 Trang Chủ `/` — Layout Tổng Thể
 
+- Phía trên danh mục có banner giới thiệu laptop tại Huế và nút đến danh mục hoặc khu **Deal sốc**. Bản chính và bản demo dùng chung ảnh banner do dự án tạo.
+- Khu **Deal sốc** hiển thị tối đa 4 máy còn hàng có giá trước ưu đãi hợp lệ. Ưu tiên mức giảm phần trăm cao hơn, sau đó xét số tiền tiết kiệm. Thẻ hiển thị giá hiện tại, giá trước ưu đãi và số tiền tiết kiệm. Trang chi tiết cũng hiển thị thông tin giá này.
+- Trường `originalPrice` tùy chọn lưu giá trước ưu đãi theo VNĐ, là số nguyên lớn hơn `price`. Quản trị viên có thể bổ sung hoặc xóa trường trong CMS. Bản demo có giá minh họa, còn bản chính chỉ mở khu ưu đãi khi có ít nhất một máy đủ điều kiện.
+
 ```
 ┌─────────────────────────────────────────────────────┐
 │                      HEADER                         │
 │ Laptop Trần Lê   [Tìm laptop…]   [Gọi] [Zalo]        │
+├─────────────────────────────────────────────────────┤
+│ Banner giới thiệu          [Xem deal] [Danh mục]    │
+│ Deal sốc                   [Các máy có ưu đãi]      │
 ├─────────────────────────────────────────────────────┤
 │ [Giá ▾] [Hãng ▾] [RAM ▾] [GPU ▾] [SSD ▾] [Màn hình ▾]│
 │ [Ổ cứng ▾] [Hệ điều hành ▾] …       [Sắp xếp ▾]    │
@@ -563,6 +570,7 @@ Dùng `new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })`. 
 ### 9.1 Tìm Kiếm
 - Tìm theo **tên laptop** và **mã model**, không phân biệt hoa thường và dấu. Khi gõ mã, cho phép bỏ khoảng trắng và các dấu phân cách `-`, `_`, `.`.
 - Tìm kiếm **real-time**: debounce 300 ms trên trình duyệt, dùng catalog sinh khi build
+- Nhấn Enter ở ô tìm kiếm để chuyển đến danh mục. Liên kết có tham số lọc mở tại danh mục, còn thao tác Quay lại ưu tiên khôi phục vị trí đã lưu.
 - Hiển thị số kết quả: "Hiển thị 5 / 47 laptop"
 
 ### 9.2 Bộ Lọc
@@ -575,6 +583,7 @@ Dùng `new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })`. 
 | Loại ổ cứng | Multi-checkbox | SSD NVMe, SSD, HDD |
 | Hệ điều hành | Multi-checkbox | Danh sách ở mục 8.1 |
 | Trạng thái | Multi-checkbox | Còn hàng, Hết hàng, Ngừng kinh doanh |
+| Tình trạng máy | Multi-checkbox | Mới, Đã qua sử dụng, Trưng bày. Dùng trường `condition` trong CMS |
 | Nhu cầu sử dụng | Chọn nhanh và multi-checkbox | Chỉ hiển thị nhóm đã có sản phẩm được gắn nhãn |
 | GPU | Multi-checkbox | Các mẫu GPU có trong danh mục |
 | Dung lượng SSD | Multi-checkbox | Dung lượng từ sản phẩm dùng SSD hoặc SSD NVMe |
@@ -602,6 +611,16 @@ Hiển thị các bộ lọc đang áp dụng trên danh sách và cho gỡ từ
 - Kết hợp **OR** trong cùng nhóm và **AND** giữa các nhóm và từ khóa. Ví dụ (Apple hoặc Dell) và RAM 16 GB.
 - Đổi từ khóa, bộ lọc hoặc thứ tự sắp xếp đưa danh sách về trang 1. Mặc định sắp theo mới nhất, dùng `id` để ổn định thứ tự khi giá trị sắp xếp bằng nhau.
 - Nút “Xóa tất cả” ở chân bảng lọc và cạnh danh sách lựa chọn khi có từ hai giá trị đang áp dụng.
+
+### 9.5 Quay lại và chia sẻ danh mục
+
+- URL lưu từ khóa, các tiêu chí đã chọn, khoảng giá, cách sắp xếp và số trang. Nút **Sao chép liên kết** sao chép URL để mở cùng bộ lọc trên trình duyệt khác. Khi trình duyệt chặn sao chép, trang hiện ô chứa liên kết.
+- Khi dùng chức năng Quay lại của trình duyệt từ trang chi tiết, danh mục khôi phục trạng thái theo URL và vị trí cuộn của lần xem trước.
+
+### 9.6 Máy đã lưu
+
+- Bấm biểu tượng tim trên thẻ hoặc nút **Lưu máy** trong trang chi tiết. Mở **Máy đã lưu** trên trang danh mục để xem giá, mở chi tiết hoặc bỏ từng máy.
+- Lưu ID sản phẩm theo trình duyệt bằng `localStorage`. Bản demo có danh sách riêng. Hộp thoại lấy thông tin từ catalog hiện tại và bỏ qua sản phẩm đã xóa khỏi danh mục.
 
 ---
 

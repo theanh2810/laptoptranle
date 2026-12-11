@@ -1,0 +1,131 @@
+---
+import heroImage from '../assets/laptop-deals-hero.webp';
+import { products } from '../lib/catalog';
+import { detailPath, imagePath } from '../lib/paths';
+import { formatPrice, getDeal } from '../lib/product';
+import { store } from '../lib/store';
+
+const deals = products.flatMap((product) => {
+  const deal = getDeal(product);
+  return deal ? [{ product, deal }] : [];
+}).sort((a, b) => b.deal.percent - a.deal.percent || b.deal.savings - a.deal.savings).slice(0, 4);
+const bestDiscount = deals[0]?.deal.percent;
+---
+<section class="home-hero" aria-labelledby="home-title">
+  <div class="hero-copy">
+    <h1 id="home-title">Săn laptop <span>giá tốt tại Huế</span></h1>
+    <p>Tìm máy theo nhu cầu và ngân sách. Nhắn Zalo để được tư vấn trước khi ghé.</p>
+    <div class="hero-actions">
+      <a class="button hero-primary" href={deals.length ? '#deal-soc' : '#catalog-pane'}>
+        {deals.length ? 'Xem deal sốc' : 'Xem danh mục'} <span aria-hidden="true">↓</span>
+      </a>
+      {deals.length ? (
+        <a class="button hero-secondary" href="#catalog-pane">Xem danh mục</a>
+      ) : (
+        <a class="button hero-secondary" href={store.zaloLink} target="_blank" rel="noopener noreferrer">Tư vấn Zalo</a>
+      )}
+    </div>
+  </div>
+  <div class="hero-art">
+    <img src={heroImage.src} width={heroImage.width} height={heroImage.height} alt="" fetchpriority="high" />
+  </div>
+</section>
+
+{deals.length > 0 && (
+  <section class="deal-shelf" id="deal-soc" aria-labelledby="deal-title">
+    <div class="deal-heading">
+      <h2 id="deal-title">Deal sốc</h2>
+      {bestDiscount ? <p class="deal-maximum">Giảm đến {bestDiscount}%</p> : null}
+    </div>
+    <ul class="deal-grid">
+      {deals.map(({ product, deal }) => (
+        <li>
+          <a href={detailPath(product.id)} class="deal-card">
+            <div class="deal-media">
+              {product.images[0] ? (
+                <img src={imagePath(product.images[0])} alt="" loading="lazy" decoding="async" />
+              ) : (
+                <div class="placeholder" aria-hidden="true"><span class="laptop-shape"></span></div>
+              )}
+              {deal.percent > 0 && <span class="deal-badge">Giảm {deal.percent}%</span>}
+            </div>
+            <div class="deal-copy">
+              <h3>{product.name}</h3>
+              <p class="deal-specs">RAM {product.ramGb} GB · {product.storageGb} GB {product.storageType}</p>
+              <div class="deal-prices">
+                <strong><span class="sr-only">Giá ưu đãi </span>{formatPrice(product.price)}</strong>
+                <del><span class="sr-only">Giá trước ưu đãi </span>{formatPrice(deal.originalPrice)}</del>
+              </div>
+              <p class="deal-savings">Tiết kiệm {formatPrice(deal.savings)}</p>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .home-hero {
+    --hero-navy: #0b142c;
+    display: grid;
+    grid-template-columns: 0.95fr 1fr;
+    margin-bottom: 1.65rem;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--hero-navy);
+    color: #f8fafc;
+  }
+
+  .hero-copy { z-index: 1; align-self: center; padding: clamp(2rem, 4.3vw, 4.25rem); }
+  .hero-copy h1 { font-size: clamp(2rem, 4.5vw, 4.35rem); line-height: 1.02; letter-spacing: -0.05em; }
+  .hero-copy h1 span { display: block; color: #a5d8ff; }
+  .hero-copy p { max-width: 34ch; margin-top: 0.9rem; color: #cbd5e1; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.3rem; }
+  .hero-actions .button { min-height: 44px; }
+  .hero-primary { background: #ffb364; color: #29150a; }
+  .hero-primary:hover { background: #ffc58a; }
+  .hero-secondary { border-color: #71819f; color: #f8fafc; }
+  .hero-secondary:hover { background: #ffffff15; }
+  .hero-actions a:focus-visible { outline-color: #bfdbfe; }
+  .hero-art { position: relative; min-height: 19.5rem; }
+  .hero-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 59% 50%; }
+  .hero-art::after { position: absolute; inset: 0; content: ''; background: linear-gradient(90deg, var(--hero-navy), transparent 23%); }
+
+  .deal-shelf { padding: clamp(0.8rem, 2.4vw, 1.5rem); margin-bottom: 2rem; border: 1px solid #fed7aa; border-radius: 18px; background: linear-gradient(135deg, #fff0e3, #fff8f3 65%); scroll-margin-top: 8rem; }
+  .deal-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 1rem; margin-bottom: 0.9rem; }
+  .deal-heading h2 { color: #441d13; font-size: clamp(1.55rem, 3.1vw, 2.25rem); }
+  .deal-maximum { padding: 0.24rem 0.64rem; border: 1px solid #fdba74; border-radius: 999px; background: #fff; color: #9a3412; font-size: 0.81rem; font-weight: 700; }
+  .deal-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.85rem; margin: 0; padding: 0; list-style: none; }
+  .deal-grid li { min-width: 0; }
+  .deal-card { display: flex; min-height: 100%; flex-direction: column; overflow: hidden; border: 1px solid #f1d9c9; border-radius: 13px; background: #fff; color: var(--ink); }
+  .deal-card:hover { border-color: #f59e66; text-decoration: none; }
+  .deal-media { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: #eef2f7; }
+  .deal-media img { width: 100%; height: 100%; object-fit: cover; }
+  .deal-badge { position: absolute; top: 0.48rem; left: 0.48rem; padding: 0.22rem 0.5rem; border-radius: 6px; background: #a61f29; color: #fff; font-size: 0.77rem; font-weight: 750; }
+  .deal-copy { display: flex; flex: 1; flex-direction: column; gap: 0.3rem; padding: 0.8rem; overflow-wrap: anywhere; }
+  .deal-copy h3 { font-size: 1rem; }
+  .deal-specs { margin-bottom: 0.24rem; color: var(--muted); font-size: 0.82rem; }
+  .deal-prices { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.62rem; margin-top: auto; }
+  .deal-prices strong { color: #a61f29; font-size: clamp(0.99rem, 2vw, 1.25rem); }
+  .deal-prices del { color: var(--muted); font-size: 0.82rem; }
+  .deal-savings { color: #96320e; font-size: 0.8rem; font-weight: 650; }
+
+  @media (max-width: 959px) { .deal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  @media (max-width: 639px) {
+    .home-hero { grid-template-columns: minmax(0, 1fr); border-radius: 14px; }
+    .hero-copy { padding: 1.35rem 1rem 0.25rem; }
+    .hero-copy p { margin-top: 0.64rem; font-size: 0.89rem; }
+    .hero-actions { gap: 0.4rem; margin-top: 0.85rem; }
+    .hero-actions .button { padding-inline: 0.64rem; font-size: 0.84rem; }
+    .hero-art { min-height: clamp(8.5rem, 43vw, 14rem); }
+    .hero-art::after { background: linear-gradient(var(--hero-navy), transparent 25%); }
+    .deal-grid { gap: 0.5rem; }
+    .deal-media { aspect-ratio: 4 / 3; }
+    .deal-badge { top: 0.32rem; left: 0.32rem; padding-inline: 0.35rem; font-size: 0.69rem; }
+    .deal-copy { padding: 0.55rem; }
+    .deal-copy h3 { font-size: 0.84rem; }
+    .deal-specs, .deal-prices del, .deal-savings { font-size: 0.73rem; }
+  }
+</style>
