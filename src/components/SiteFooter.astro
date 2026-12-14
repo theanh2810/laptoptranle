@@ -1,14 +1,12 @@
 ---
-import { path } from '../lib/paths';
 import { store, storePolicies } from '../lib/store';
+import Brand from './Brand.astro';
 ---
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-content">
       <div class="footer-brand">
-        <a class="brand" href={path()} aria-label="Laptop Trần Lê, trang chủ">
-          <span class="brand-mark" aria-hidden="true"><i></i></span><span>Laptop Trần Lê</span>
-        </a>
+        <Brand />
         <p>Cửa hàng laptop tại Huế</p>
       </div>
       <section class="footer-visit" aria-labelledby="footer-visit-title">

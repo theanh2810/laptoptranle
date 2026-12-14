@@ -13,7 +13,9 @@ const retry = byId('retry-catalog');
 const form = byId<HTMLFormElement>('filter-form');
 const filterControls = byId('filter-controls');
 const filterGroups = byId('filter-groups');
-const sort = byId<HTMLSelectElement>('catalog-sort');
+const sortDialog = byId<HTMLDialogElement>('catalog-sort-dialog');
+const sortLabel = byId('catalog-sort-value');
+const sortOptions = [...sortDialog.querySelectorAll<HTMLButtonElement>('button[data-sort-value]')];
 const search = byId<HTMLInputElement>('catalog-search');
 const priceMin = byId<HTMLInputElement>('price-min');
 const priceMax = byId<HTMLInputElement>('price-max');
@@ -31,6 +33,8 @@ const usageOptions = [...form.querySelectorAll<HTMLInputElement>('input[name="us
 const drawer = byId<HTMLDialogElement>('filter-drawer');
 const drawerContent = byId('filter-drawer-content');
 const openFilters = byId<HTMLButtonElement>('show-filters');
+const header = document.querySelector('.site-header');
+const compareBar = byId('compare-bar');
 const viewResults = byId<HTMLButtonElement>('view-filter-results');
 const viewResultsLabel = viewResults.querySelector('span')!;
 const shareCatalog = byId<HTMLButtonElement>('share-catalog');
@@ -58,6 +62,7 @@ let matchesWithoutPrice: Laptop[] = [];
 let appliedPrice = allPrices;
 let page = 1;
 let query = '';
+let sortOrder = 'latest';
 let debounce: ReturnType<typeof setTimeout>;
 
 function card(product: Laptop) {
@@ -307,9 +312,9 @@ function render() {
   for (const control of usageButtons) control.setAttribute('aria-pressed', String(usage.includes(control.dataset.useCase || '')));
   renderActiveFilters();
   filtered.sort((a, b) => {
-    const difference = sort.value === 'price-up' ? a.price - b.price
-      : sort.value === 'price-down' ? b.price - a.price
-      : sort.value === 'name' ? collator.compare(a.name, b.name)
+    const difference = sortOrder === 'price-up' ? a.price - b.price
+      : sortOrder === 'price-down' ? b.price - a.price
+      : sortOrder === 'name' ? collator.compare(a.name, b.name)
       : Date.parse(b.createdAt) - Date.parse(a.createdAt);
     return difference || a.id.localeCompare(b.id);
   });
@@ -327,6 +332,7 @@ function render() {
   if (lastPage > 1) renderPagination(lastPage);
   syncCompareButtons();
   syncFavoriteButtons();
+  positionOpenDropdown();
 }
 
 function renderPagination(lastPage: number) {
@@ -390,12 +396,24 @@ function unsignedInteger(raw: string | null) {
   return Number.isSafeInteger(value) ? value : undefined;
 }
 
+function setSort(order: string) {
+  const option = sortOptions.find((button) => button.dataset.sortValue === order);
+  if (!option) return;
+  sortOrder = order;
+  sortLabel.textContent = option.textContent;
+  for (const button of sortOptions) {
+    const selected = button === option;
+    button.setAttribute('aria-pressed', String(selected));
+    button.toggleAttribute('autofocus', selected);
+  }
+}
+
 function restoreCatalogOptions() {
   const params = new URLSearchParams(location.search);
   search.value = params.get('q') ?? '';
   query = normalizeSearch(search.value);
   const sortOption = params.get('sort');
-  if (sortOption && Array.from(sort.options).some(({ value }) => value === sortOption)) sort.value = sortOption;
+  if (sortOption) setSort(sortOption);
   page = Math.max(1, unsignedInteger(params.get('page')) ?? 1);
   restoreCheckboxes(params, checkboxes());
   const preset = PRICE_RANGES.find(({ id }) => id === params.get('price'));
@@ -418,7 +436,7 @@ function saveCatalogHistory(y?: number) {
     }
     for (const key of ['q', 'sort', 'page', 'price', 'minPrice', 'maxPrice']) params.delete(key);
     if (search.value.trim()) params.set('q', search.value.trim());
-    if (sort.value !== 'latest') params.set('sort', sort.value);
+    if (sortOrder !== 'latest') params.set('sort', sortOrder);
     if (page > 1) params.set('page', String(page));
     if (appliedPrice.id === 'custom') {
       if (appliedPrice.min !== undefined) params.set('minPrice', String(appliedPrice.min));
@@ -492,7 +510,16 @@ search.form?.addEventListener('submit', (event) => {
   if (syncSearch()) changed();
   catalogPane.scrollIntoView({ block: 'start' });
 });
-sort.addEventListener('change', changed);
+for (const option of sortOptions) {
+  option.addEventListener('click', () => {
+    const order = option.dataset.sortValue;
+    if (order && order !== sortOrder) {
+      setSort(order);
+      changed();
+    }
+    sortDialog.close();
+  });
+}
 for (const control of usageButtons) {
   control.addEventListener('click', () => {
     const input = usageOptions.find((option) => option.value === control.dataset.useCase);
@@ -511,9 +538,28 @@ function closeFilterGroups(except?: HTMLDetailsElement) {
 function positionDropdown(group: HTMLDetailsElement) {
   const panel = group.querySelector<HTMLElement>('.filter-options-panel');
   if (!panel) return;
-  const maxRight = document.documentElement.clientWidth - 16;
-  const overflow = group.getBoundingClientRect().left + panel.offsetWidth - maxRight;
+  const gap = 8;
+  const root = document.documentElement;
+  const bounds = group.getBoundingClientRect();
+  const top = Math.max(0, header?.getBoundingClientRect().bottom ?? 0) + gap;
+  const bottom = (compareBar.hidden ? root.clientHeight : compareBar.getBoundingClientRect().top) - gap;
+  if (bounds.bottom <= top || bounds.top >= bottom) {
+    group.open = false;
+    return;
+  }
+  const overflow = bounds.left + panel.offsetWidth - (root.clientWidth - 16);
+  const below = bottom - bounds.bottom - gap;
+  const above = bounds.top - top - gap;
+  const opensAbove = below < panel.scrollHeight && above > below;
+  group.toggleAttribute('data-menu-above', opensAbove);
   group.style.setProperty('--filter-popup-shift', `${-Math.max(0, overflow)}px`);
+  group.style.setProperty('--filter-popup-max-height', `${Math.max(0, opensAbove ? above : below)}px`);
+}
+
+function positionOpenDropdown() {
+  if (!desktop.matches || drawer.open) return;
+  const group = filterGroups.querySelector<HTMLDetailsElement>('.filter-details[open]');
+  if (group) positionDropdown(group);
 }
 
 function dismissPriceDropdown() {
@@ -542,7 +588,10 @@ for (const input of [priceMin, priceMax]) {
   });
 }
 priceFilter.addEventListener('toggle', () => { if (drawer.open) updateResultAction(); });
-priceCustom.addEventListener('toggle', () => { if (drawer.open) updateResultAction(); });
+priceCustom.addEventListener('toggle', () => {
+  if (drawer.open) updateResultAction();
+  else positionOpenDropdown();
+});
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   if (priceCustom.open && applyCustomPrice()) dismissPriceDropdown();
@@ -578,10 +627,8 @@ filterGroups.addEventListener('focusout', (event) => {
   const group = event.target.closest<HTMLDetailsElement>('.filter-details');
   if (group && !group.contains(event.relatedTarget)) group.open = false;
 });
-window.addEventListener('resize', () => {
-  const openGroup = filterGroups.querySelector<HTMLDetailsElement>('.filter-details[open]');
-  if (desktop.matches && openGroup) positionDropdown(openGroup);
-});
+window.addEventListener('resize', positionOpenDropdown);
+window.addEventListener('scroll', positionOpenDropdown, { passive: true });
 document.addEventListener('click', (event) => {
   if (desktop.matches && event.target instanceof Node && !filterGroups.contains(event.target)) closeFilterGroups();
 });

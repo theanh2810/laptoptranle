@@ -1,8 +1,8 @@
 # 🖥️ Đặc Tả Đầy Đủ — Web Laptop Trần Lê
 
 > **Domain**: laptoptranle.vn  
-> **Phiên bản tài liệu**: 2.4\
-> **Ngày**: 11/12/2026\
+> **Phiên bản tài liệu**: 2.5\
+> **Ngày**: 14/12/2026\
 > **Trạng thái**: Chờ duyệt ✍️
 
 ---
@@ -176,7 +176,7 @@ flowchart TD
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
-- Logo dùng biểu tượng laptop màu xanh và chữ “Laptop Trần Lê”. Bấm logo để về trang chủ.
+- Logo thương hiệu dùng `src/assets/image/logo.jfif` ở đầu trang, chân trang công khai và biểu tượng tab. Bấm logo trong trang để về trang chủ.
 - Trang danh mục đặt ô tìm kiếm ở giữa đầu trang trên máy tính. Trên màn hình từ 960 px trở xuống, ô tìm kiếm chiếm trọn hàng dưới.
 - “Gọi cửa hàng” và “Tư vấn Zalo” dùng số liên hệ ở mục 4.4 trên các trang công khai. Trên điện thoại dưới 640 px, đầu trang ưu tiên nút Zalo và chân trang có số gọi điện.
 - Đầu trang dùng nền trắng, viền dưới mảnh và nằm cố định phía trên khi cuộn. Hàng chính cao tối thiểu 64 px trên máy tính và 56 px trên điện thoại.
@@ -591,13 +591,15 @@ Dùng `new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })`. 
 
 Hiển thị các bộ lọc đang áp dụng trên danh sách và cho gỡ từng bộ lọc. Bộ lọc thông số chỉ xuất hiện khi catalog có dữ liệu tương ứng.
 
-- Các nhóm có sẵn xuất hiện trực tiếp trên thanh lọc desktop, gồm Khoảng giá, Hãng, RAM và các tiêu chí bổ sung. Tên nhóm xuống dòng khi thiếu chỗ. Mỗi lần mở một nhóm tại chỗ. Trên mobile và tablet, các nhóm nằm trong bảng mở từ đáy.
+- Các nhóm có sẵn xuất hiện trực tiếp trên thanh lọc desktop, gồm Khoảng giá, Hãng, RAM và các tiêu chí bổ sung. Tên nhóm xuống dòng khi thiếu chỗ. Mỗi lần mở một nhóm về phía còn đủ chỗ và cuộn trong bảng nếu cần. Trên mobile và tablet, các nhóm nằm trong bảng mở từ đáy và hàng nút dưới bảng có thể xuống dòng.
 - Bấm vào bất kỳ vị trí nào trong mục lọc có checkbox, gồm chữ và phần đệm, để chọn hoặc bỏ chọn. Có thể dùng phím Space khi focus ở checkbox.
 - Chọn nhanh mức giá để cập nhật danh sách ngay. Máy có giá đúng 10, 15 hoặc 20 triệu thuộc mức bắt đầu tại mốc đó.
 - Mục “Tự nhập” có hai ô xếp dọc để hiển thị đủ giá tiền đã định dạng theo VNĐ. Có thể bỏ trống một đầu của khoảng giá. Hai ô trống tương ứng mọi mức giá. Khoảng tự nhập gồm cả hai đầu mút.
 - “Áp dụng giá” hoặc Enter xác nhận khoảng tự nhập. Trên điện thoại, nút “Xem N laptop” ở chân bảng lọc cập nhật theo số kết quả, kể cả khi đang nhập khoảng giá hợp lệ. Nút cũng xác nhận giá đang nhập khi phần “Tự nhập” mở. Nếu giá nhập sai hoặc giá từ lớn hơn giá đến, hiển thị lỗi cạnh ô nhập và giữ khoảng giá đã áp dụng.
 
 ### 9.3 Sắp Xếp
+
+- Nút **Sắp xếp** mở hộp thoại có chiều rộng và chiều cao theo khung nhìn. Chọn một mục để áp dụng ngay. Danh sách có thể cuộn trên màn hình thấp.
 
 | Option | Mô tả |
 |---|---|

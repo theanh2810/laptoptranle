@@ -1,8 +1,10 @@
 ---
 import '@fontsource-variable/inter';
 import '../styles/global.css';
+import logo from '../assets/image/logo.jfif?url';
 import { path } from '../lib/paths';
 import { store } from '../lib/store';
+import Brand from './Brand.astro';
 import SiteFooter from './SiteFooter.astro';
 
 const { title, description = 'Xem, tìm kiếm và so sánh laptop tại Laptop Trần Lê.', home = false, admin = false } = Astro.props;
@@ -16,6 +18,7 @@ const demo = import.meta.env.LAPTOP_DEMO;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/jpeg" href={logo} />
     {(admin || demo) && <meta name="robots" content="noindex, nofollow" />}
     {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'self'; object-src 'none'" />}
     <title>{title} | Laptop Trần Lê</title>
@@ -25,9 +28,7 @@ const demo = import.meta.env.LAPTOP_DEMO;
     <a class="skip-link" href="#noi-dung">Đến nội dung chính</a>
     <header class="site-header">
       <div class:list={['wrap', 'header-row', { 'header-row--search': home }]}>
-        <a class="brand" href={path()} aria-label="Laptop Trần Lê, trang chủ" aria-current={home ? 'page' : undefined}>
-          <span class="brand-mark" aria-hidden="true"><i></i></span><span>Laptop Trần Lê</span>
-        </a>
+        <Brand current={home} />
         {home && (
           <form class="header-search" action={path()} role="search">
             <label class="sr-only" for="catalog-search">Tìm theo tên hoặc mã laptop</label>
