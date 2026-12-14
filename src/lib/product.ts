@@ -36,6 +36,7 @@ export interface Laptop {
   name: string;
   brand: typeof BRANDS[number];
   price: number;
+  originalPrice?: number;
   cpu: string;
   ramGb: typeof RAM[number];
   storageGb: number;
@@ -86,6 +87,13 @@ export function status(product: Laptop) {
   return { label: STATUSES[0], key: 'in' };
 }
 
+export function getDeal({ price, originalPrice, stock, discontinued }: Laptop) {
+  if (discontinued || !integer(stock, 1) || !integer(price, 1) || !integer(originalPrice, 1) || originalPrice <= price) return;
+  const savings = originalPrice - price;
+  const percent = Number(BigInt(savings) * 100n / BigInt(originalPrice));
+  return { originalPrice, savings, percent };
+}
+
 export function imageExtension(bytes: Uint8Array) {
   const ascii = (offset: number, length: number) => String.fromCharCode(...bytes.subarray(offset, offset + length));
   if (bytes.length >= 8 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'jpg';
@@ -95,7 +103,7 @@ export function imageExtension(bytes: Uint8Array) {
 }
 
 const has = (options: readonly unknown[], value: unknown) => options.includes(value);
-const integer = (value: unknown, minimum: number) => typeof value === 'number' && Number.isSafeInteger(value) && value >= minimum;
+const integer = (value: unknown, minimum: number): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= minimum;
 const positive = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value > 0;
 const text = (value: unknown, limit = Infinity) => typeof value === 'string' && value.trim().length > 0 && value.length <= limit;
 const timestamp = (value: unknown) => {
@@ -115,6 +123,10 @@ export function validateProduct(value: unknown, fileId?: string): Record<string,
   check('name', text(p.name, 200), 'Nhập tên laptop, tối đa 200 ký tự.');
   check('brand', has(BRANDS, p.brand), 'Chọn hãng trong danh sách.');
   check('price', integer(p.price, 1), 'Nhập giá VNĐ là số nguyên dương.');
+  if (p.originalPrice !== undefined) {
+    check('originalPrice', integer(p.originalPrice, 1) && (!integer(p.price, 1) || p.originalPrice > p.price),
+      'Nhập giá trước ưu đãi là số nguyên VNĐ lớn hơn giá hiện tại.');
+  }
   check('cpu', text(p.cpu), 'Nhập CPU.');
   check('ramGb', has(RAM, p.ramGb), 'Chọn dung lượng RAM.');
   check('storageGb', integer(p.storageGb, 1), 'Nhập dung lượng ổ cứng (GB) là số nguyên dương.');

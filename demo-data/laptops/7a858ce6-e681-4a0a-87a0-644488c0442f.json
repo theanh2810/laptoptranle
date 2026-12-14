@@ -4,6 +4,7 @@
   "modelCode": "DEMO-HP-AERO-05",
   "brand": "HP",
   "price": 13490000,
+  "originalPrice": 16990000,
   "cpu": "AMD Ryzen 5 7535U",
   "ramGb": 8,
   "storageGb": 512,

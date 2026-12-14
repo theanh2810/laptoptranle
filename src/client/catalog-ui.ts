@@ -1,9 +1,11 @@
 import { detailPath } from '../lib/paths';
-import { BRANDS, PRICE_RANGES, formatPrice, formatScreenSize, formatWarranty, matchesProductSearch, normalizeSearch, status, type Laptop, type PriceRange } from '../lib/product';
+import { PRICE_RANGES, formatPrice, formatScreenSize, formatWarranty, matchesProductSearch, normalizeSearch, status, type Laptop, type PriceRange } from '../lib/product';
 import { badge, button, byId, element, link, productImage } from './dom';
 import { loadCatalog, syncCompareButtons } from './comparison';
+import { isFavorite, subscribeFavorites, syncFavoriteButtons, toggleFavorite } from './favorites';
 
 const grid = byId('catalog-grid');
+const catalogPane = byId('catalog-pane');
 const count = byId('result-count');
 const pagination = byId('catalog-pagination');
 const feedback = byId('catalog-feedback');
@@ -31,6 +33,14 @@ const drawerContent = byId('filter-drawer-content');
 const openFilters = byId<HTMLButtonElement>('show-filters');
 const viewResults = byId<HTMLButtonElement>('view-filter-results');
 const viewResultsLabel = viewResults.querySelector('span')!;
+const shareCatalog = byId<HTMLButtonElement>('share-catalog');
+const shareStatus = byId('catalog-share-status');
+const shareField = byId('catalog-share-field');
+const shareUrl = byId<HTMLInputElement>('catalog-share-url');
+const savedDialog = byId<HTMLDialogElement>('saved-dialog');
+const savedList = byId('saved-list');
+const savedFeedback = byId('saved-feedback');
+const savedCount = byId('saved-count');
 const pageSize = 12;
 const desktop = matchMedia('(min-width: 1025px)');
 const collator = new Intl.Collator('vi', { sensitivity: 'base', numeric: true });
@@ -40,6 +50,8 @@ const specFilters = [
   { key: 'ssd', title: 'Dung lượng SSD', shortTitle: 'SSD', get: (p: Laptop) => p.storageType !== 'HDD' ? String(p.storageGb) : '', label: (value: string) => value + ' GB' },
   { key: 'screenInches', title: 'Kích thước màn hình', shortTitle: 'Màn hình', get: (p: Laptop) => p.screenInches === undefined ? '' : String(p.screenInches), label: (value: string) => formatScreenSize(Number(value)) },
 ];
+const checkboxes = (root: HTMLElement = filterGroups) => root.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+const urlFilterKeys = new Set([...Array.from(checkboxes(), ({ name }) => name), ...specFilters.map(({ key }) => key)]);
 
 let catalog: Laptop[] | undefined;
 let matchesWithoutPrice: Laptop[] = [];
@@ -56,6 +68,15 @@ function card(product: Laptop) {
   const body = element('div', '', 'card-body');
   const title = element('h2', '', 'card-title');
   title.append(link(product.name, detailPath(product.id)));
+  const heading = element('div', '', 'card-heading');
+  const save = button('', 'favorite-toggle');
+  save.dataset.favorite = product.id;
+  save.dataset.favoriteName = product.name;
+  save.setAttribute('aria-label', `Lưu ${product.name}`);
+  const heart = element('span', '', 'favorite-icon');
+  heart.setAttribute('aria-hidden', 'true');
+  save.append(heart);
+  heading.append(element('p', product.brand, 'product-brand'), save);
   const specs = element('dl', '', 'card-specs');
   const rows = [
     ['CPU', product.cpu], ['RAM', product.ramGb + ' GB'],
@@ -72,7 +93,7 @@ function card(product: Laptop) {
   actions.append(compare, link('Xem chi tiết', detailPath(product.id), 'button primary'));
   const warranty = formatWarranty(product.warrantyMonths);
   const condition = [product.condition, product.warrantyMonths ? 'Bảo hành ' + warranty : warranty].filter(Boolean).join(' · ');
-  body.append(element('p', product.brand, 'product-brand'), title, specs, element('p', formatPrice(product.price), 'price'));
+  body.append(heading, title, specs, element('p', formatPrice(product.price), 'price'));
   if (condition) body.append(element('p', condition, 'card-condition'));
   body.append(actions);
   node.append(media, body);
@@ -80,7 +101,32 @@ function card(product: Laptop) {
 }
 
 function selected(key: string) {
-  return [...form.querySelectorAll<HTMLInputElement>('input[name="' + key + '"]:checked')].map((input) => input.value);
+  return [...form.querySelectorAll<HTMLInputElement>('input[name="' + key + '"]:checked:not(:disabled)')].map((input) => input.value);
+}
+
+function renderSaved() {
+  if (!catalog) return;
+  const products = catalog.filter(({ id }) => isFavorite(id));
+  savedCount.textContent = products.length ? `(${products.length})` : '';
+  savedFeedback.hidden = products.length > 0;
+  savedFeedback.textContent = 'Bạn chưa lưu máy nào. Bấm biểu tượng tim trên laptop bạn muốn xem lại.';
+  savedList.replaceChildren(...products.map((product, index) => {
+    const row = element('li', '', 'saved-item');
+    const image = link('', detailPath(product.id), 'saved-image');
+    image.setAttribute('aria-label', `Xem ${product.name}`);
+    image.append(productImage(product));
+    const info = element('div');
+    info.append(link(product.name, detailPath(product.id)), element('p', formatPrice(product.price), 'muted'));
+    const remove = button('Bỏ lưu', 'button ghost');
+    remove.setAttribute('aria-label', `Bỏ lưu ${product.name}`);
+    remove.addEventListener('click', () => {
+      toggleFavorite(product.id);
+      const remaining = savedList.querySelectorAll('button');
+      (remaining[Math.min(index, remaining.length - 1)] ?? savedDialog.querySelector('button'))?.focus();
+    });
+    row.append(image, info, remove);
+    return row;
+  }));
 }
 
 function populateExtraFilters(products: Laptop[]) {
@@ -171,19 +217,7 @@ function updateResultAction(appliedTotal?: number) {
   viewResultsLabel.textContent = `Xem ${total} laptop`;
 }
 
-function applyCustomPrice() {
-  clearPriceError();
-  const { min, max, invalid, reversed } = readCustomPrice();
-  if (invalid || reversed) {
-    const input = invalid ?? priceMax;
-    priceFilter.open = true;
-    input.setAttribute('aria-invalid', 'true');
-    priceError.hidden = false;
-    priceError.textContent = invalid ? 'Nhập số tiền bằng đồng, ví dụ 12.500.000.' : 'Giá đến phải lớn hơn hoặc bằng giá từ.';
-    input.focus();
-    return false;
-  }
-
+function setCustomPrice(min?: number, max?: number) {
   const minLabel = min === undefined ? '' : formatPrice(min);
   const maxLabel = max === undefined ? '' : formatPrice(max);
   priceMin.value = minLabel;
@@ -196,6 +230,21 @@ function applyCustomPrice() {
       : min === max ? minLabel : minLabel + ' – ' + maxLabel;
     appliedPrice = { id: 'custom', min, max, label };
   }
+}
+
+function applyCustomPrice() {
+  clearPriceError();
+  const { min, max, invalid, reversed } = readCustomPrice();
+  if (invalid || reversed) {
+    const input = invalid ?? priceMax;
+    priceFilter.open = true;
+    input.setAttribute('aria-invalid', 'true');
+    priceError.hidden = false;
+    priceError.textContent = invalid ? 'Nhập số tiền bằng đồng, ví dụ 12.500.000.' : 'Giá đến phải lớn hơn hoặc bằng giá từ.';
+    input.focus();
+    return false;
+  }
+  setCustomPrice(min, max);
   changed();
   return true;
 }
@@ -217,7 +266,7 @@ function renderActiveFilters() {
     return node;
   }
   const counts = new Map<string, number>();
-  const chips = [...form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked')].map((input) => {
+  const chips = [...checkboxes()].filter((input) => input.checked && !input.disabled).map((input) => {
     counts.set(input.name, (counts.get(input.name) ?? 0) + 1);
     return chip(input.labels?.[0]?.textContent?.trim() || input.value, () => { input.checked = false; });
   });
@@ -245,6 +294,7 @@ function render() {
     [selected('storageType'), (p: Laptop) => p.storageType],
     [selected('os'), (p: Laptop) => p.os || ''],
     [selected('availability'), (p: Laptop) => status(p).label],
+    [selected('condition'), (p: Laptop) => p.condition || ''],
     ...specFilters.map(({ key, get }) => [selected(key), get] as const),
   ] as const;
   for (const control of priceOptions) control.setAttribute('aria-pressed', String(control.dataset.priceRange === appliedPrice.id));
@@ -276,6 +326,7 @@ function render() {
   pagination.replaceChildren();
   if (lastPage > 1) renderPagination(lastPage);
   syncCompareButtons();
+  syncFavoriteButtons();
 }
 
 function renderPagination(lastPage: number) {
@@ -285,6 +336,7 @@ function renderPagination(lastPage: number) {
     node.addEventListener('click', () => {
       page = target;
       render();
+      saveCatalogHistory();
       grid.scrollIntoView({ block: 'start' });
       pagination.querySelector<HTMLElement>('[aria-current="page"]')?.focus({ preventScroll: true });
     });
@@ -304,6 +356,7 @@ function renderPagination(lastPage: number) {
 function changed() {
   page = 1;
   render();
+  saveCatalogHistory();
 }
 
 async function load() {
@@ -313,25 +366,131 @@ async function load() {
   try {
     catalog = await loadCatalog();
     populateExtraFilters(catalog);
+    restoreCheckboxes(new URLSearchParams(location.search), checkboxes(byId('spec-filters')));
     render();
+    renderSaved();
+    shareCatalog.disabled = false;
+    restoreCatalogScroll();
   } catch {
     grid.replaceChildren();
     grid.setAttribute('aria-busy', 'false');
     feedback.textContent = 'Không tải được danh mục laptop.';
+    savedFeedback.textContent = feedback.textContent;
     feedback.hidden = retry.hidden = false;
   }
 }
 
-const brand = new URLSearchParams(location.search).get('brand');
-if (brand && BRANDS.some((value) => value === brand)) {
-  for (const input of form.querySelectorAll<HTMLInputElement>('input[name="brand"]')) input.checked = input.value === brand;
+function restoreCheckboxes(params: URLSearchParams, controls: Iterable<HTMLInputElement>) {
+  for (const input of controls) input.checked = params.getAll(input.name).includes(input.value);
 }
+
+function unsignedInteger(raw: string | null) {
+  if (!raw || !/^\d+$/.test(raw)) return undefined;
+  const value = Number(raw);
+  return Number.isSafeInteger(value) ? value : undefined;
+}
+
+function restoreCatalogOptions() {
+  const params = new URLSearchParams(location.search);
+  search.value = params.get('q') ?? '';
+  query = normalizeSearch(search.value);
+  const sortOption = params.get('sort');
+  if (sortOption && Array.from(sort.options).some(({ value }) => value === sortOption)) sort.value = sortOption;
+  page = Math.max(1, unsignedInteger(params.get('page')) ?? 1);
+  restoreCheckboxes(params, checkboxes());
+  const preset = PRICE_RANGES.find(({ id }) => id === params.get('price'));
+  if (preset) {
+    setPricePreset(preset);
+    return;
+  }
+  const min = unsignedInteger(params.get('minPrice'));
+  const max = unsignedInteger(params.get('maxPrice'));
+  if (min === undefined || max === undefined || min <= max) setCustomPrice(min, max);
+}
+
+function saveCatalogHistory(y?: number) {
+  const url = new URL(location.href);
+  if (catalog) {
+    const params = url.searchParams;
+    for (const key of urlFilterKeys) {
+      params.delete(key);
+      for (const value of selected(key)) params.append(key, value);
+    }
+    for (const key of ['q', 'sort', 'page', 'price', 'minPrice', 'maxPrice']) params.delete(key);
+    if (search.value.trim()) params.set('q', search.value.trim());
+    if (sort.value !== 'latest') params.set('sort', sort.value);
+    if (page > 1) params.set('page', String(page));
+    if (appliedPrice.id === 'custom') {
+      if (appliedPrice.min !== undefined) params.set('minPrice', String(appliedPrice.min));
+      if (appliedPrice.max !== undefined) params.set('maxPrice', String(appliedPrice.max));
+    } else if (appliedPrice !== allPrices) params.set('price', appliedPrice.id);
+  }
+  if (url.href !== location.href || y !== undefined) {
+    const state = y === undefined ? history.state : { ...history.state, catalogScrollY: y };
+    history.replaceState(state, '', url);
+  }
+  const shareLink = new URL('#catalog-pane', url).href;
+  if (!shareField.hidden && shareUrl.value !== shareLink) shareUrl.value = shareLink;
+  return shareLink;
+}
+
+function restoreCatalogScroll() {
+  const y: unknown = history.state?.catalogScrollY;
+  if (typeof y === 'number' && Number.isFinite(y)) {
+    requestAnimationFrame(() => window.scrollTo(0, y));
+    return;
+  }
+  const params = new URLSearchParams(location.search);
+  if (!location.hash && [...urlFilterKeys, 'q', 'sort', 'page', 'price', 'minPrice', 'maxPrice'].some((key) => params.has(key))) {
+    requestAnimationFrame(() => catalogPane.scrollIntoView({ block: 'start' }));
+  }
+}
+
+function syncSearch() {
+  clearTimeout(debounce);
+  const value = normalizeSearch(search.value);
+  if (value === query) return false;
+  query = value;
+  page = 1;
+  return true;
+}
+
+history.scrollRestoration = 'manual';
+restoreCatalogOptions();
+subscribeFavorites(renderSaved);
+window.addEventListener('pagehide', () => {
+  syncSearch();
+  saveCatalogHistory(window.scrollY);
+});
+window.addEventListener('pageshow', (event) => { if (event.persisted) restoreCatalogScroll(); });
+
+shareCatalog.addEventListener('click', async () => {
+  if (syncSearch()) render();
+  const url = saveCatalogHistory();
+  try {
+    await navigator.clipboard.writeText(url);
+    shareField.hidden = true;
+    shareStatus.textContent = 'Đã sao chép liên kết danh mục.';
+  } catch {
+    shareField.hidden = false;
+    shareUrl.value = url;
+    shareStatus.textContent = 'Hãy sao chép liên kết trong ô bên dưới.';
+    shareUrl.focus();
+    shareUrl.select();
+  }
+});
+
 search.addEventListener('input', () => {
   clearTimeout(debounce);
   debounce = setTimeout(() => {
-    query = normalizeSearch(search.value);
-    changed();
+    if (syncSearch()) changed();
+    else saveCatalogHistory();
   }, 300);
+});
+search.form?.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (syncSearch()) changed();
+  catalogPane.scrollIntoView({ block: 'start' });
 });
 sort.addEventListener('change', changed);
 for (const control of usageButtons) {

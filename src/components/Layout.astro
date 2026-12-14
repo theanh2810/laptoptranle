@@ -29,11 +29,12 @@ const demo = import.meta.env.LAPTOP_DEMO;
           <span class="brand-mark" aria-hidden="true"><i></i></span><span>Laptop Trần Lê</span>
         </a>
         {home && (
-          <div class="header-search" role="search">
+          <form class="header-search" action={path()} role="search">
             <label class="sr-only" for="catalog-search">Tìm theo tên hoặc mã laptop</label>
             <span class="search-icon" aria-hidden="true"></span>
-            <input type="search" id="catalog-search" placeholder="Tìm theo tên hoặc mã máy..." autocomplete="off" />
-          </div>
+            <input type="search" id="catalog-search" name="q" placeholder="Tìm laptop hoặc mã máy…" autocomplete="off" />
+            <button class="header-search-submit" type="submit">Tìm</button>
+          </form>
         )}
         {!admin && (
           <div class="header-contact" role="group" aria-label="Liên hệ cửa hàng">

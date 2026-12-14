@@ -1,6 +1,7 @@
 ---
 import Layout from '../components/Layout.astro';
-import { BRANDS, OPERATING_SYSTEMS, PRICE_RANGES, RAM, STATUSES, STORAGE_TYPES, USE_CASES } from '../lib/product';
+import HomeHighlights from '../components/HomeHighlights.astro';
+import { BRANDS, CONDITIONS, OPERATING_SYSTEMS, PRICE_RANGES, RAM, STATUSES, STORAGE_TYPES, USE_CASES } from '../lib/product';
 
 const filters = [
   { key: 'brand', title: 'Hãng', values: BRANDS },
@@ -8,13 +9,14 @@ const filters = [
   { key: 'storageType', title: 'Ổ cứng', values: STORAGE_TYPES },
   { key: 'os', title: 'Hệ điều hành', values: OPERATING_SYSTEMS },
   { key: 'availability', title: 'Trạng thái', values: STATUSES },
+  { key: 'condition', title: 'Tình trạng máy', values: CONDITIONS },
 ];
 ---
 <Layout title="Danh mục laptop" home>
+  <HomeHighlights />
   <section id="catalog-pane" aria-labelledby="catalog-title">
     <div class="page-heading catalog-heading">
-      <h1 id="catalog-title">Danh mục laptop</h1>
-      <p class="muted">Tìm theo cấu hình, khoảng giá và so sánh tối đa 3 laptop.</p>
+      <h2 id="catalog-title">Danh mục laptop</h2>
     </div>
     <section class="usage-filters" id="usage-filters" aria-labelledby="usage-title" hidden>
       <h2 id="usage-title">Chọn theo nhu cầu</h2>
@@ -96,7 +98,19 @@ const filters = [
           </select>
         </label>
       </div>
-      <p id="result-count" role="status" aria-live="polite"></p>
+      <div class="catalog-summary">
+        <p id="result-count" role="status" aria-live="polite"></p>
+        <div class="catalog-actions">
+          <button class="button outline" type="button" id="show-saved" data-open-dialog="saved-dialog" aria-haspopup="dialog" aria-controls="saved-dialog" hidden>
+            <span class="favorite-icon" aria-hidden="true"></span> Máy đã lưu <span id="saved-count"></span>
+          </button>
+          <button class="button ghost" type="button" id="share-catalog" disabled>Sao chép liên kết</button>
+        </div>
+      </div>
+      <p class="catalog-share-status muted" id="catalog-share-status" role="status"></p>
+      <label class="catalog-share-field" id="catalog-share-field" hidden>
+        Liên kết danh mục <input id="catalog-share-url" type="text" readonly />
+      </label>
       <div id="active-filters" class="active-filters" role="group" aria-label="Bộ lọc đang áp dụng" hidden>
         <div class="active-filter-chips" id="active-filter-chips"></div>
         <button type="button" class="reset-filter" data-reset-filters hidden>Xóa tất cả</button>
@@ -109,6 +123,16 @@ const filters = [
       <nav id="catalog-pagination" class="pagination" aria-label="Phân trang danh mục"></nav>
     </section>
   </section>
+  <dialog class="content-dialog" id="saved-dialog" aria-labelledby="saved-title">
+    <div class="content-dialog-header">
+      <h2 id="saved-title">Máy đã lưu</h2>
+      <form method="dialog"><button class="button ghost" type="submit" autofocus>Đóng</button></form>
+    </div>
+    <div class="content-dialog-body" tabindex="0">
+      <p id="saved-feedback" role="status">Đang tải danh mục…</p>
+      <ul class="saved-list" id="saved-list"></ul>
+    </div>
+  </dialog>
 </Layout>
 <script>
   import '../client/catalog-ui';

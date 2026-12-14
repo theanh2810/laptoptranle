@@ -1,6 +1,7 @@
 import { comparePath } from '../lib/paths';
 import { button, byId } from './dom';
 import { changeComparison, loadCatalog, selectedProducts, subscribeComparison, syncCompareButtons } from './comparison';
+import { subscribeFavorites, syncFavoriteButtons, toggleFavorite } from './favorites';
 
 document.querySelector('.skip-link')?.addEventListener('click', (event) => {
   event.preventDefault();
@@ -9,8 +10,8 @@ document.querySelector('.skip-link')?.addEventListener('click', (event) => {
   main.scrollIntoView();
 });
 
-for (const trigger of document.querySelectorAll<HTMLButtonElement>('[data-policy-dialog]')) {
-  const dialog = document.getElementById(trigger.dataset.policyDialog ?? '');
+for (const trigger of document.querySelectorAll<HTMLButtonElement>('[data-open-dialog]')) {
+  const dialog = document.getElementById(trigger.dataset.openDialog ?? '');
   if (!(dialog instanceof HTMLDialogElement)) continue;
   trigger.hidden = false;
   trigger.addEventListener('click', () => dialog.showModal());
@@ -23,6 +24,13 @@ for (const trigger of document.querySelectorAll<HTMLButtonElement>('[data-policy
 
 const bar = document.getElementById('compare-bar');
 if (bar) {
+  subscribeFavorites(syncFavoriteButtons);
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const control = target.closest<HTMLButtonElement>('button[data-favorite]');
+    if (control?.dataset.favorite) toggleFavorite(control.dataset.favorite);
+  });
   const chips = byId('compare-chips');
   const go = byId<HTMLButtonElement>('compare-go');
   const count = byId('compare-count');

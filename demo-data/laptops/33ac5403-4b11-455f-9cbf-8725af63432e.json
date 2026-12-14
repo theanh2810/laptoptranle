@@ -4,6 +4,7 @@
   "modelCode": "DEMO-AC-NITRO-01",
   "brand": "Acer",
   "price": 16890000,
+  "originalPrice": 19990000,
   "cpu": "Intel Core i5-13420H",
   "ramGb": 16,
   "storageGb": 512,

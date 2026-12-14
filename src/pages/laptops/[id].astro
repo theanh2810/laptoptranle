@@ -3,7 +3,7 @@ import Layout from '../../components/Layout.astro';
 import ProductGallery from '../../components/ProductGallery.astro';
 import StoreContact from '../../components/StoreContact.astro';
 import { products } from '../../lib/catalog';
-import { formatPrice, formatScreenSize, formatWarranty, status } from '../../lib/product';
+import { formatPrice, formatScreenSize, formatWarranty, getDeal, status } from '../../lib/product';
 import { path } from '../../lib/paths';
 
 export function getStaticPaths() {
@@ -12,6 +12,7 @@ export function getStaticPaths() {
 const { product } = Astro.props;
 const availability = status(product);
 const warranty = formatWarranty(product.warrantyMonths);
+const deal = getDeal(product);
 const rows = [
   ['CPU', product.cpu], ['RAM', product.ramGb + ' GB'],
   ['Ổ cứng', product.storageGb + ' GB ' + product.storageType], ['Màn hình', product.screen],
@@ -32,7 +33,13 @@ const rows = [
       <section class="panel detail-info">
         <p class="muted">{product.brand}</p>
         <h1>{product.name}</h1>
-        <div class="detail-price"><p class="price">{formatPrice(product.price)}</p><span class={'badge ' + availability.key}>{availability.label}</span></div>
+        <div class="detail-price">
+          <p class="price">{formatPrice(product.price)}</p><span class={'badge ' + availability.key}>{availability.label}</span>
+          <button class="button outline favorite-toggle" type="button" data-favorite={product.id} data-favorite-name={product.name} aria-label={`Lưu ${product.name}`} aria-pressed="false" hidden>
+            <span class="favorite-icon" aria-hidden="true"></span> <span data-favorite-label>Lưu máy</span>
+          </button>
+        </div>
+        {deal && <p class="detail-deal-price"><del><span class="sr-only">Giá trước ưu đãi </span>{formatPrice(deal.originalPrice)}</del> <strong>Tiết kiệm {formatPrice(deal.savings)}</strong></p>}
         {product.modelCode && (
           <div class="model-row">
             <p>Mã máy <code>{product.modelCode}</code></p>

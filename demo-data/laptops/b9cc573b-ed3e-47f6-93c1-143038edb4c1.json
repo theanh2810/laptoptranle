@@ -4,6 +4,7 @@
   "modelCode": "DEMO-LE-T14-03",
   "brand": "Lenovo",
   "price": 8990000,
+  "originalPrice": 10990000,
   "cpu": "AMD Ryzen 5 PRO 5650U",
   "ramGb": 16,
   "storageGb": 256,

@@ -20,6 +20,7 @@ const basics: EditorField[] = [
   { title: 'Hãng', name: 'brand', required: true, options: BRANDS },
   { title: 'Mã model', name: 'modelCode', maxlength: 80, type: 'text' },
   { title: 'Giá (VNĐ)', name: 'price', required: true, type: 'number', min: 1, step: 1 },
+  { title: 'Giá trước ưu đãi (VNĐ)', name: 'originalPrice', type: 'number', min: 1, step: 1 },
   { title: 'Tồn kho', name: 'stock', required: true, type: 'number', min: 0, step: 1 },
 ];
 const warranty: EditorField[] = [

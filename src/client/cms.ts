@@ -45,7 +45,7 @@ const deleteOperations = new Map<string, string>();
 const monitored = new Set<number>();
 const managedRows = new Map<number, { row: HTMLLIElement; state: HTMLElement; resume: HTMLButtonElement; external: HTMLAnchorElement }>();
 
-const optionalNumbers = ['batteryHours', 'weightKg', 'screenInches', 'warrantyMonths', 'batteryHealthPercent'];
+const optionalNumbers = ['originalPrice', 'batteryHours', 'weightKg', 'screenInches', 'warrantyMonths', 'batteryHealthPercent'];
 const requiredNumbers = ['price', 'stock', 'ramGb', 'storageGb'];
 const optionalStrings = ['description', 'resolution', 'gpu', 'ports', 'os', 'modelCode', 'condition', 'conditionNotes'];
 const requiredStrings = ['name', 'brand', 'cpu', 'storageType', 'screen'];
@@ -324,6 +324,7 @@ form.addEventListener('focusout', (event) => {
   if (draft && control instanceof HTMLElement && 'name' in control && typeof control.name === 'string') {
     const errors = validateProduct(readProduct(draft));
     setError(control.name, errors[control.name] || '');
+    if (control.name === 'price') setError('originalPrice', errors.originalPrice || '');
   }
 });
 form.addEventListener('input', updateInventory);

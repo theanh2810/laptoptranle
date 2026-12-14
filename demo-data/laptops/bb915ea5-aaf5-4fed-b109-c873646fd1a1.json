@@ -4,6 +4,7 @@
   "modelCode": "DEMO-DE-LAT-02",
   "brand": "Dell",
   "price": 12490000,
+  "originalPrice": 14990000,
   "cpu": "Intel Core i5-1345U",
   "ramGb": 16,
   "storageGb": 512,
