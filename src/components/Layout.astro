@@ -32,9 +32,10 @@ const demo = import.meta.env.LAPTOP_DEMO;
         {home && (
           <form class="header-search" action={path()} role="search">
             <label class="sr-only" for="catalog-search">Tìm theo tên hoặc mã laptop</label>
-            <span class="search-icon" aria-hidden="true"></span>
             <input type="search" id="catalog-search" name="q" placeholder="Tìm laptop hoặc mã máy…" autocomplete="off" />
-            <button class="header-search-submit" type="submit">Tìm</button>
+            <button class="header-search-submit" type="submit" aria-label="Tìm laptop">
+              <span class="search-icon" aria-hidden="true"></span>
+            </button>
           </form>
         )}
         {!admin && (
