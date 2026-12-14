@@ -71,12 +71,12 @@ select {
 .brand:hover { text-decoration: none; }
 .brand-logo { display: block; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 8px; object-fit: contain; }
 .header-search { position: relative; min-width: 0; }
-.header-search input[type="search"] { width: 100%; min-height: 44px; padding-inline: 2.45rem 3.5rem; border-color: #dbe3ee; border-radius: 9px; background: #f8fafc; }
+.header-search input[type="search"] { width: 100%; min-height: 44px; padding-inline: 0.75rem calc(44px + 0.5rem); border-color: #dbe3ee; border-radius: 9px; background: #f8fafc; }
 .header-search input[type="search"]::placeholder { color: #606e80; }
-.header-search-submit { position: absolute; inset: 0 0 0 auto; padding-inline: 0.85rem; border: 0; border-radius: 0 9px 9px 0; color: var(--blue-hover); font-size: 0.875rem; font-weight: 650; cursor: pointer; }
+.header-search-submit { position: absolute; inset: 0 0 0 auto; display: grid; place-items: center; width: 44px; padding: 0; border: 0; border-inline-start: 1px solid #dbe3ee; border-radius: 0 9px 9px 0; color: var(--blue-hover); cursor: pointer; }
 .header-search-submit:hover { background: var(--blue-light); }
-.search-icon { position: absolute; left: 0.95rem; top: 50%; width: 13px; height: 13px; border: 2px solid #64748b; border-radius: 50%; transform: translateY(-60%); pointer-events: none; }
-.search-icon::after { position: absolute; content: ""; width: 6px; height: 2px; bottom: -3px; right: -5px; transform: rotate(48deg); background: #64748b; border-radius: 1px; }
+.search-icon { position: relative; width: 14px; height: 14px; border: 2px solid currentColor; border-radius: 50%; transform: translate(-1px, -1px); }
+.search-icon::after { position: absolute; content: ""; width: 7px; height: 2px; bottom: -3px; right: -5px; transform: rotate(46deg); background: currentColor; border-radius: 1px; }
 .header-contact { justify-self: end; display: flex; align-items: center; gap: clamp(0.55rem, 1.2vw, 1rem); white-space: nowrap; }
 .header-call { display: inline-flex; align-items: center; min-height: 44px; color: #374151; font-size: 0.875rem; font-weight: 650; }
 .header-call:hover { color: var(--blue-hover); }
